@@ -92,6 +92,23 @@ nav button.active :is(svg,span){transform:translateY(-1px) scale(1.1)}
 .light nav::before{background:#0001}
 @media(max-width:365px){section{padding:12px}.flows .flex{font-size:10px;letter-spacing:.7px}.atl-row>button{flex-basis:100%}.topbar{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){nav::before{transition:none}}
+.segmented{display:flex;gap:4px;background:#080808;border:1px solid #292929;padding:4px;border-radius:12px}
+.segmented button{flex:1;border:0;background:transparent;color:#777;border-radius:9px;padding:9px 5px;font-size:10px}
+.segmented button.active{background:#eee;color:#050505;font-weight:800;box-shadow:0 0 12px #fff3}
+.light .segmented{background:#eee;border-color:#ddd}
+.light .segmented button.active{background:#111;color:#fff}
+.month-row button.plus[data-a^="month:"]{width:42px;height:42px;min-height:42px;flex:none;border-radius:13px;border-color:#aaa;background:linear-gradient(145deg,#ffffff10,transparent);box-shadow:0 0 12px #fff2,inset 0 0 9px #fff1}
+.month-row [data-a="month:0"]{font-size:15px;font-weight:600;letter-spacing:.1px}
+.month-row button.plus:active{transform:scale(.96)}
+.profile-grid{margin-bottom:10px}
+.preferences .card-title:not(:first-child){margin-top:20px}
+.preferences .segmented button{min-height:31px;white-space:nowrap;min-width:37px}
+.backup-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.backup-actions button{border-radius:11px;min-height:36px;font-size:12px;padding:9px 11px}
+.preferences .tiny+.tiny{margin-top:8px}
+.preferences a{text-decoration:underline}
+dialog .atl-tip{margin:8px 0 14px}
+@media(max-width:350px){.backup-actions button{font-size:11px;padding:8px 6px}}
 </style><link rel="stylesheet" href="./intro.css"><body>
 <div id="splash" role="dialog" aria-modal="true" aria-labelledby="intro-title">
   <div class="intro-stage">
@@ -103,4 +120,4 @@ nav button.active :is(svg,span){transform:translateY(-1px) scale(1.1)}
   </div>
   <button id="startApp" type="button">Войти</button>
 </div>
-<div id="appShell" inert><header class="topbar"><div><div class="brand">ATLANT FINANCE</div><div class="subtitle">PERSONAL FINANCE TRACKER</div></div><div id="todayLabel" class="today"></div></header><input type="file" accept="image/*" hidden style="display:none" id="avatarInput"><main id="app">Загрузка…</main><nav></nav><dialog id="modal"></dialog><input hidden type=file id="backup" style="display:none" accept=".json,application/json"></div><script src="app.js"></script></body></html>
+<div id="appShell" inert><header class="topbar"><div><div class="brand">ATLANT FINANCE</div><div class="subtitle">PERSONAL FINANCE TRACKER</div></div><div id="todayLabel" class="today"></div></header><input type="file" accept="image/*" hidden style="display:none" id="avatarInput"><main id="app">Загрузка…</main><nav></nav><dialog id="modal"></dialog><input hidden type=file id="backup" style="display:none" accept=".json,application/json"></div><script src="app.js?v=4"></script></body></html>

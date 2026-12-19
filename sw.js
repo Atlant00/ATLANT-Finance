@@ -1,5 +1,5 @@
-const cacheName="atlant-finance-v3-"+self.registration.scope;
-const urls=["./","./index.html","./app.js","./intro.css","./atlas.webp","./icon.png","./manifest.webmanifest"].map(p=>new URL(p,self.registration.scope).href);
+const cacheName="atlant-finance-v4-"+self.registration.scope;
+const urls=["./","./index.html","./app.js?v=4","./intro.css","./atlas.webp","./icon.png","./manifest.webmanifest"].map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener("install",e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(urls)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{
