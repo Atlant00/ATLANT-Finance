@@ -6,7 +6,7 @@ const paths=[
 'M3 3H6L9 16H19L22 7H7M10 20H11M17 20H18','M3 16V10L6 4H18L21 10V18H3ZM4 10H20M7 14H8M16 14H17M6 18V21M18 18V21','M2 10V14M5 6V18M8 8V16M8 12H16M16 8V16M19 6V18M22 10V14','M2 8Q12 -1 22 8M6 12Q12 6 18 12M9 16Q12 13 15 16M12 20H12.1','M4 8H20V22H4ZM8 10V6A4 4 0 1 1 16 6V10','M3 6H21V20H3ZM8 6V3H16V6M3 12H21M12 11V14','M4 5H20V17H4ZM2 20H22','M3 12H21M12 3V21','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21','M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z'];
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>';
 const palette=['#65efa0','#ff555d','#d1d7df','#69baff','#f8f8f8','#858585','#ffcc6b','#bd805b','#477ba8','#48ab74'];
-const names=['Главная','Транзакции','Счета','Статистика','Профиль','Цели','Бюджет','Постоянные траты','Категории'];
+const names=['Главная','Транзакции','Счета','Статистика','Настройки','Цели','Бюджет','Постоянные траты','Категории'];
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const money=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const pad=n=>String(n).padStart(2,'0'),today=()=>{let d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -106,26 +106,28 @@ function preferences(){
  <div class="row"><span>Тема</span><div class="segmented" role="group" aria-label="Тема">${option('dark','Dark',!D.light)}${option('light','White',!!D.light)}</div></div>
  <div class="card-title">Резервная копия</div>
  <div class="backup-actions">${btn('export','Экспорт данных','primary')}${btn('import','Импорт данных','secondary')}</div>
- <div class="card-title">О приложении</div>
- <div class="tiny">ATLANT FINANCE · Version 1.0.0 · Developer: Atlant</div>
+ </section><section class="preferences">
+ <div class="card-title">Разработчик</div>
+ <div class="tiny">Atlant · ATLANT FINANCE</div>
  <div class="tiny">Telegram: <a href="https://t.me/aatlant" target="_blank" rel="noopener noreferrer">@aatlant</a></div>
  </section>`
 }
 function profileCard(){
  const photo=typeof D.avatar==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(D.avatar)
  const metric=(name,value,c)=>'<div><div class="tiny">'+name+'</div><strong>'+paint(c,value)+'</strong></div>'
- return wrap('<div class="row"><div class="profile-avatar">'+(photo?'<img alt="" src="'+D.avatar+'">':'◉')+'</div><div class="identity"><div class="metric">'+esc(D.profile||'Atlant')+'</div><div class="tiny">ATLANT FINANCE</div></div><button type="button" class="pill" data-a="photo">Фото</button></div>'+
+ return wrap('<div class="row"><div class="profile-avatar">'+(photo?'<img alt="" src="'+D.avatar+'">':'◉')+'</div><div class="identity"><div class="metric">'+esc(D.profile||'Профиль')+'</div><div class="tiny">ATLANT FINANCE</div></div><button type="button" class="pill" data-a="photo">Фото</button></div>'+
  '<div class="profile-grid">'+metric('Серия',streakLabel(D.tx),'z')+metric('Цели выполнены',D.goals.filter(g=>g.saved>=g.value).length,'blue')+'</div>'+btn('profile','Редактировать профиль','secondary'))
 }
 function render(){
 document.body.classList.toggle('light',D.light);
 $('#todayLabel').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).toUpperCase()
+$('#todayLabel').hidden=p!==0
 const nav=$('nav'), active=Math.min(p,4)
 nav.style.setProperty('--tab',active)
-nav.innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,(i===4?'<span class="profile-icon" aria-hidden="true">◉</span>':icon(i))+n,active===i?'active':'')).join('');
+nav.innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,icon(i)+n,active===i?'active':'')).join('');
 let key=[null,'tx','accounts',null,null,'goals','cats','fixed','cats'][p];
 let h='<div class="row">'+(p>=5?btn('go:4','‹','plus'):'')+'<h1>'+names[p]+'</h1>'+(key?btn(key,'+',p===1?'plus fab':'plus'):'')+'</div>';
-const context=['Твоя система финансов','История операций','Мои финансы','Обзор финансов','Личный кабинет','Накопления','План расходов','Регулярные платежи','Мои финансы']
+const context=['Главная','История операций','Мои финансы','Обзор финансов','Личный кабинет','Накопления','План расходов','Регулярные платежи','Мои финансы']
 h='<div class="eyebrow">'+context[p]+'</div>'+(p?h.replace('class="row"','class="row section-head"'):'')
 h+=pageTip()
 const arrow=(id,d)=>btn('month:'+id,'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>'+(id<0?'Предыдущий':'Следующий')+' месяц</title><path d="'+d+'"/></svg>','plus');
@@ -146,7 +148,7 @@ function save(next){
 persist(next).catch(()=>alert("Ошибка сохранения на устройстве"))
 }
 function form(name,h,submit,del){
-modal.innerHTML='<div class="row"><h2>'+name+'</h2>'+btn('close','✕','')+'</div><form autocomplete="off">'+h+'<button class="primary">Сохранить</button></form>'+(del?btn('del','Удалить','danger'):'');
+modal.innerHTML='<div class="row"><h2>'+name+'</h2>'+'<button type="button" aria-label="Закрыть" data-a="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6L18 18M6 18L18 6"/></svg></button>'+'</div><form autocomplete="off">'+h+'<button class="primary">Сохранить</button></form>'+(del?btn('del','Удалить','danger'):'');
 modal.showModal();modal.oncancel=e=>{if(locked)e.preventDefault()};$('form').onsubmit=e=>{e.preventDefault();try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};
 if(del)$('.danger').onclick=()=>{if(confirm('Удалить запись?'))del()}
 }
@@ -195,7 +197,7 @@ if(k==='pay'){let f=lookup('fixed',id),[y,m]=month.split('-');edit('tx','',{...f
 if(k==='deposit')form('Пополнить цель',num('value','Сумма, ₽'),v=>save({...D,goals:D.goals.map(g=>g.id===id?{...g,saved:g.saved+cents(v.value)}:g)}));
 if(k==='theme'&&!!D.light!==(id==='light'))save({...D,light:id==='light'});
 if(k==='photo')$('#avatarInput').click()
-if(k==='profile')form('Редактировать профиль',input('name','Имя',D.profile||'Atlant','text','required maxlength="48"')+(D.avatar?'<label class="remove-photo"><input name="remove" type="checkbox">Убрать фото</label>':''),v=>{if(!v.name.trim())throw Error('Введи имя');save({...D,profile:v.name.trim(),avatar:v.remove?'':D.avatar||''})});
+if(k==='profile')form('Редактировать профиль',input('name','Имя',D.profile||'','text','required maxlength="48"')+(D.avatar?'<label class="remove-photo"><input name="remove" type="checkbox">Убрать фото</label>':''),v=>{if(!v.name.trim())throw Error('Введи имя');save({...D,profile:v.name.trim(),avatar:v.remove?'':D.avatar||''})});
 if(k==='export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='ATLANT-Finance-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 if(k==='import')$('#backup').click()
 };
@@ -253,7 +255,7 @@ const PROJECT="https://oxincivuxcponxqissca.supabase.co",PUBLIC_KEY="sb_publisha
 const blank=D
 let client,loading,owner='',email='',rev=0,dirty=false,status='',running,locked=false
 function syncText(){
- return status.startsWith('Синхронизировано')&&lastSync?'Синхронизировано · '+lastSync:status||'Данные на этом устройстве'
+ return status.startsWith('Синхронизировано')&&lastSync?'Синхронизировано · '+lastSync+' · версия '+rev:status||'Данные на этом устройстве'
 }
 let lastSync=''
 function cloudPanel(){
