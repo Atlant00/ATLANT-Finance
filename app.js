@@ -6,7 +6,7 @@ const paths=[
 'M3 3H6L9 16H19L22 7H7M10 20H11M17 20H18','M3 16V10L6 4H18L21 10V18H3ZM4 10H20M7 14H8M16 14H17M6 18V21M18 18V21','M2 10V14M5 6V18M8 8V16M8 12H16M16 8V16M19 6V18M22 10V14','M2 8Q12 -1 22 8M6 12Q12 6 18 12M9 16Q12 13 15 16M12 20H12.1','M4 8H20V22H4ZM8 10V6A4 4 0 1 1 16 6V10','M3 6H21V20H3ZM8 6V3H16V6M3 12H21M12 11V14','M4 5H20V17H4ZM2 20H22','M3 12H21M12 3V21','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21','M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z'];
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>';
 const palette=['#65efa0','#ff555d','#d1d7df','#69baff','#f8f8f8','#858585','#ffcc6b','#bd805b','#477ba8','#48ab74'];
-const names=['Главная','Транзакции','Счета','Статистика','Настройки','Цели','Бюджет','Постоянные траты','Категории'];
+const names=['Главная','Транзакции','Счета','Статистика','Профиль','Цели','Бюджет','Постоянные траты','Категории'];
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const money=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const pad=n=>String(n).padStart(2,'0'),today=()=>{let d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -27,7 +27,7 @@ let cs=D.cats.filter(c=>c.type===type&&(all||c.value||amount(c)));
 return cs.map(c=>btn('cats:'+c.id,`<div class="row">${title(c.icon,c.name)}<b class="amount">${money(amount(c))}</b></div>`+progress(amount(c),c.value,type==='in'),'item block')).join('')||empty('Пока нет записей')}
 function dashboard(){
 let inc=sum(period().filter(x=>x.type==='in'),x=>x.value),out=sum(period().filter(x=>x.type==='out'),x=>x.value);
-return `<section class="hero">${btn('go:2','<small>Общий баланс</small><strong>'+money(total())+'</strong>','block')}</section><div class="pair"><section>${title(5,'Доходы')}<big>${paint('g',money(inc))}</big></section><section>${title(6,'Расходы')}<big>${paint('r',money(out))}</big></section></div><section>${btn('go:5',title(7,'Накопления')+'<big>'+paint('z',money(sum(D.goals,x=>x.saved)))+'</big>')}</section>`+['out','in'].map((k,i)=>`<section><details open><summary>${i?'Доходы':'Расходы'} по категориям</summary>${listCats(k)}${btn(i?'go:8':'go:6','<small>'+(i?'Настроить категории':'Открыть бюджет')+' ↗</small>')}</details></section>`).join('')}
+return `<section class="hero">${btn('go:2','<small>Общий баланс</small><strong>'+money(total())+'</strong>','block')}</section><div class="pair flows"><section>${title(5,'Доходы')}<big>${paint('g',money(inc))}</big></section><section>${title(6,'Расходы')}<big>${paint('r',money(out))}</big></section></div><section class="savings">${btn('go:5',title(7,'Накопления')+'<big>'+paint('z',money(sum(D.goals,x=>x.saved)))+'</big>')}</section>`+['out','in'].map((k,i)=>`<section><details open><summary>${i?'Доходы':'Расходы'} по категориям</summary>${listCats(k)}${btn(i?'go:8':'go:6','<small>'+(i?'Настроить категории':'Открыть бюджет')+' ↗</small>')}</details></section>`).join('')}
 function transactions(q=''){
 let last='',s='';
 for(let x of period().sort((a,b)=>b.date.localeCompare(a.date))){
@@ -42,19 +42,30 @@ let stops=cs.map(c=>palette[c.color]+' '+a+'% '+(a+=100*amount(c)/n)+'%');
 return '<section><div class="pair">'+['out','in'].map((k,i)=>btn('kind:'+k,i?'Доходы':'Расходы',k===kind?'primary':'')).join('')+'</div>'+(n?`<div class="ring" style="background:conic-gradient(${stops})"><b>${money(n)}</b></div>`+cs.map(c=>btn('cats:'+c.id,`<span class="flex"><i class="dot" style="--c:${palette[c.color]}"></i>${esc(c.name)}</span><b class="amount">${money(amount(c))}<small>${(amount(c)*100/n).toFixed(1)}%</small></b>`,'row item')).join(''):empty('Нет операций'))+'</section>'}
 
 const wrap=t=>'<section>'+t+'</section>';
+function profileCard(){
+ const photo=typeof D.avatar==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(D.avatar)
+ const metric=(name,value,c)=>'<div><div class="tiny">'+name+'</div><strong>'+paint(c,value)+'</strong></div>'
+ return wrap('<div class="row"><div class="profile-avatar">'+(photo?'<img alt="" src="'+D.avatar+'">':'◉')+'</div><div class="identity"><div class="metric">'+esc(D.profile||'Atlant')+'</div><div class="tiny">ATLANT FINANCE</div></div><button type="button" class="pill" data-a="photo">Фото</button></div>'+
+ '<div class="profile-grid">'+metric('Общий баланс',money(total()),'fg')+metric('Счета',D.accounts.length,'fg')+metric('Операции',D.tx.length,'g')+metric('Накопления',money(sum(D.goals,g=>g.saved)),'z')+metric('Цели выполнены',D.goals.filter(g=>g.saved>=g.value).length,'blue')+'</div>'+btn('profile','Редактировать профиль','secondary'))
+}
 function render(){
 document.body.classList.toggle('light',D.light);
-$('nav').innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,icon(i)+n,Math.min(p,4)===i?'active':'')).join('');
+$('#todayLabel').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).toUpperCase()
+const nav=$('nav'), active=Math.min(p,4)
+nav.style.setProperty('--tab',active)
+nav.innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,(i===4?'<span class="profile-icon" aria-hidden="true">◉</span>':icon(i))+n,active===i?'active':'')).join('');
 let key=[null,'tx','accounts',null,null,'goals','cats','fixed','cats'][p];
 let h='<div class="row">'+(p>=5?btn('go:4','‹','plus'):'')+'<h1>'+names[p]+'</h1>'+(key?btn(key,'+',p===1?'plus fab':'plus'):'')+'</div>';
-if(!p)h='<div class="row"><h1>Главная</h1><small class="today">'+new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).toUpperCase()+'</small></div>';
+const context=['Твоя система финансов','История операций','Мои финансы','Обзор финансов','Личный кабинет','Накопления','План расходов','Регулярные платежи','Мои финансы']
+h='<div class="eyebrow">'+context[p]+'</div>'+(p?h.replace('class="row"','class="row section-head"'):'')
+if(!p||p===4)h+='<div class="atl-tip">'+(p?'Здесь собраны твои счета, операции и цели.':'Доходы и расходы за выбранный месяц.')+'</div>'
 const arrow=(id,d)=>btn('month:'+id,'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>'+(id<0?'Предыдущий':'Следующий')+' месяц</title><path d="'+d+'"/></svg>','plus');
 if([0,1,3,6,7].includes(p))h+='<div class="row">'+arrow(-1,'M15 5L8 12L15 19')+btn('month:0',new Date(month+'-01T12:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),'')+arrow(1,'M9 5L16 12L9 19')+'</div>';
 if(!p)h+=dashboard();
 if(p===1)h+='<input id="q" placeholder="Поиск операций"><div id="results">'+transactions()+'</div>';
 if(p===2)h+=wrap('Общий баланс <big>'+money(total())+'</big>')+D.accounts.map(a=>wrap(btn('accounts:'+a.id,title(2,a.name)+'<b>'+money(balance(a.id))+'</b>'))).join('')+(balance('')?wrap('Без счёта · '+money(balance(''))):'')+(D.accounts.length>=2?btn('transfer','Перевести','primary'):'');
 if(p===3)h+=stats();
-if(p===4)h+=wrap(btn('profile',esc(D.profile||'Профиль')+' ›'))+wrap([5,6,7,8].map((i,j)=>btn('go:'+i,title([16,7,17,18][j],names[i])+' ›','row item')).join(''))+wrap(btn('theme','Оформление · '+(D.light?'Светлое':'Тёмное'))+btn('export','Экспорт данных')+btn('import','Импорт данных'))+cloudPanel()+'<footer class="row"><div>Разработчик<small>Atlant · Finance 1.0</small></div><a href="https://t.me/aatlant" target="_blank" rel="noopener noreferrer">@aatlant ↗</a></footer>';
+if(p===4)h+=profileCard()+cloudPanel()+wrap('<div class="card-title">Финансы</div>'+[5,6,7,8].map((i,j)=>btn('go:'+i,title([16,7,17,18][j],names[i])+' ›','row item')).join(''))+wrap('<div class="card-title">Приложение</div>'+btn('theme','Оформление · '+(D.light?'Светлое':'Тёмное'))+btn('export','Экспорт данных')+btn('import','Импорт данных'))+'<footer class="row"><div>Разработчик<small>Atlant · Finance 1.0</small></div><a href="https://t.me/aatlant" target="_blank" rel="noopener noreferrer">@aatlant ↗</a></footer>';
 if(p===5)h+=wrap('Накопления <big>'+paint('z',money(sum(D.goals,g=>g.saved)))+'</big>')+D.goals.map(g=>wrap(btn('goals:'+g.id,'<span class="row">'+esc(g.name)+'<b>'+money(g.saved)+'</b></span>'+progress(g.saved,g.value,true)+(g.date?date(g.date):''),'block')+btn('deposit:'+g.id,'Пополнить +'))).join('');
 if(p===6){let cs=D.cats.filter(c=>c.type==='out'&&c.value);h+=wrap('Потрачено в пределах категорий с лимитом <big>'+money(sum(cs,amount))+'</big>'+progress(sum(cs,amount),sum(cs,c=>c.value),false))+wrap(listCats('out',true))}
 if(p===7)h+=wrap('Ежемесячно <big>'+money(sum(D.fixed,f=>f.value))+'</big>')+D.fixed.slice().sort((a,b)=>a.day-b.day).map(f=>wrap(btn('fixed:'+f.id,'<span>'+esc(f.name)+'<small>'+f.day+' числа</small></span><b>'+money(f.value)+'</b>')+(period().some(t=>t.fixedId===f.id)?paint('g','Оплачено ✓'):btn('pay:'+f.id,'Отметить оплату')))).join('');
@@ -113,7 +124,8 @@ if(k==='transfer')edit('tx','',{type:'move'});
 if(k==='pay'){let f=lookup('fixed',id),[y,m]=month.split('-');edit('tx','',{...f,type:'out',fixedId:id,date:month+'-'+pad(Math.min(f.day,new Date(+y,+m,0).getDate()))})}
 if(k==='deposit')form('Пополнить цель',num('value','Сумма, ₽'),v=>save({...D,goals:D.goals.map(g=>g.id===id?{...g,saved:g.saved+cents(v.value)}:g)}));
 if(k==='theme')save({...D,light:!D.light});
-if(k==='profile')form('Профиль',input('name','Имя',D.profile),v=>save({...D,profile:v.name}));
+if(k==='photo')$('#avatarInput').click()
+if(k==='profile')form('Редактировать профиль',input('name','Имя',D.profile||'Atlant','text','required maxlength="48"')+(D.avatar?'<label class="remove-photo"><input name="remove" type="checkbox">Убрать фото</label>':''),v=>{if(!v.name.trim())throw Error('Введи имя');save({...D,profile:v.name.trim(),avatar:v.remove?'':D.avatar||''})});
 if(k==='export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='ATLANT-Finance-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 if(k==='import')$('#backup').click()
 };
@@ -142,6 +154,24 @@ let req=indexedDB.open('ATLANT_FINANCE_DEV',1);req.onupgradeneeded=()=>req.resul
 req.onsuccess=()=>{db=req.result;restore()};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js');
 
+$('#avatarInput').onchange=async e=>{
+ const file=e.target.files[0], accountId=owner
+ e.target.value=''
+ if(!file)return
+ const url=URL.createObjectURL(file)
+ try{
+   const img=new Image()
+   img.src=url
+   await img.decode()
+   const side=Math.min(img.naturalWidth,img.naturalHeight)
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=256
+   canvas.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256)
+   if(owner===accountId&&!locked)save({...D,avatar:canvas.toDataURL('image/jpeg',.84)})
+ }catch{alert('Не удалось открыть фото. Выбери другое изображение.')}
+ finally{URL.revokeObjectURL(url)}
+}
+
 $('#startApp').onclick=()=>{
   const splash=$('#splash')
   $('#startApp').disabled=true
@@ -152,14 +182,20 @@ $('#startApp').onclick=()=>{
 const PROJECT="https://oxincivuxcponxqissca.supabase.co",PUBLIC_KEY="sb_publishable_PjA_QsX7_b1NrXcQlOgjmw_brR5m_ZL",SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1',AUTH_KEY='atlant-finance-auth-v1';
 const blank=D
 let client,loading,owner='',email='',rev=0,dirty=false,status='',running,locked=false
-function cloudPanel(){
-  return wrap('<h2>ATLANT Core</h2><small id="sync" role="status">'+esc(status||'Данные на этом устройстве')+'</small>'+
-    (owner?'<small>'+esc(email)+'</small>'+btn('cloud:sync','Синхронизировать')+btn('cloud:logout','Выйти'):
-    btn('cloud:login','Войти по почте')+btn('cloud:signup','Создать аккаунт')))
+function syncText(){
+ return status.startsWith('Синхронизировано')&&lastSync?'Синхронизировано · '+lastSync:status||'Данные на этом устройстве'
 }
+let lastSync=''
+function cloudPanel(){
+ return '<section class="atl-account"><div class="atl-kicker"><span class="atl-dot" data-state="'+syncState()+'"></span>Аккаунт ATLANT</div><div class="atl-email">'+esc(owner?email:'ATLANT Core')+'</div><div id="sync" data-status role="status">'+esc(syncText())+'</div><div class="atl-row">'+
+ (owner?btn('cloud:sync','Синхронизировать','primary')+btn('cloud:logout','Выйти','secondary'):btn('cloud:login','Войти по почте','primary')+btn('cloud:signup','Создать аккаунт','secondary'))+'</div></section>'
+}
+function syncState(){return !owner?'guest':status.startsWith('Синхронизировано')&&!dirty?'ok':'waiting'}
 function report(s){
-  status=s
-  if($('#sync'))$('#sync').textContent=s
+ status=s
+ if(s.startsWith('Синхронизировано'))lastSync=new Date().toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+ if($('#sync'))$('#sync').textContent=syncText()
+ if($('.atl-dot'))$('.atl-dot').dataset.state=syncState()
 }
 async function connect(){
   if(client)return client

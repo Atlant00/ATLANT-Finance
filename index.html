@@ -24,6 +24,74 @@ button.plus svg{filter:none;width:21px}
 #splash{position:fixed;inset:0;background:#000;z-index:30;overflow:hidden}
 #splash.starting{animation:splashEnter 1.55s ease forwards;pointer-events:none}
 @keyframes splashEnter{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin:3px 1px 25px}
+.brand{font-weight:900;font-size:23px;letter-spacing:1.5px;text-shadow:0 0 13px #fff8}
+.subtitle{font-size:9px;letter-spacing:2.4px;color:#aaa;margin-top:5px}
+.today{font-size:11px;color:#777;padding-top:7px;text-align:right}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#777;text-transform:uppercase;margin-bottom:8px}
+.card-title{font-size:11px;color:#999;letter-spacing:1.15px;text-transform:uppercase;margin-bottom:13px}
+.tiny{font-size:11px;color:#858585;line-height:1.5}
+.profile-avatar{width:48px;height:48px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:24px}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.pill{border:1px solid #393939;border-radius:30px;padding:7px 11px;font-size:11px;color:#bbb;background:#090909}
+.atl-tip {color:color-mix(in srgb,var(--text) 70%,transparent); font-size:13px; font-weight:450; line-height:1.45; margin:0 2px 17px; letter-spacing:.01em; text-wrap:pretty}
+.section-head+.atl-tip {margin-top:-9px}
+.atl-kicker {display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:1.9px;text-transform:uppercase;margin-bottom:12px}
+.atl-dot {width:7px;height:7px;flex-shrink:0;border-radius:100%;background:currentColor;box-shadow:0 0 9px currentColor}
+.atl-account [data-status],.atl-desc {font-size:13px;line-height:1.55;color:color-mix(in srgb,var(--text) 72%,transparent);margin:7px 0 13px;overflow-wrap:anywhere}
+.atl-email {font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.atl-row {display:flex;gap:9px;flex-wrap:wrap}
+.atl-row>button {flex:1 1 124px;font-size:14px;min-height:44px;margin:0}
+body{--text:var(--fg);--blue:#69baff;padding-top:calc(18px + env(safe-area-inset-top));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif}
+body.light{--blue:#1262a0}
+.topbar{text-align:left;font:inherit;letter-spacing:normal;text-shadow:none;gap:6px}
+.brand{font-size:clamp(17px,5.85vw,23px);white-space:nowrap}
+.subtitle{font-size:clamp(7px,2.25vw,9px);letter-spacing:clamp(1.4px,.6vw,2.4px)}
+.today{letter-spacing:normal;white-space:nowrap;line-height:normal;font-size:clamp(9px,2.8vw,11px)}
+.section-head{margin:0 0 17px;justify-content:flex-start}
+.section-head h1{font-size:22px;letter-spacing:.3px;flex:1}
+.section-head .plus:not(.fab){flex:none;width:38px;min-height:38px;color:var(--fg);background:var(--panel);border:1px solid var(--line);font-size:23px}
+section,footer,dialog{border-radius:19px;min-width:0}
+body:not(.light) :is(section,footer,dialog){background:linear-gradient(145deg,#111,#060606);box-shadow:0 0 22px #fff1}
+body:not(.light) :is(h1,h2,.metric,big,.amount,.atl-email,.atl-kicker,.hero strong){text-shadow:0 0 13px #fff6}
+body:not(.light) .lit{text-shadow:0 0 13px color-mix(in srgb,currentColor 48%,transparent)}
+body:not(.light) svg{filter:drop-shadow(0 0 5px #fff5)}
+.hero small,.flows .flex,.savings .flex,summary,section h2{color:#999;font-size:11px;letter-spacing:1.15px;text-transform:uppercase;font-weight:400}
+.hero strong{font-size:clamp(26px,7.4vw,36px);font-weight:800;letter-spacing:-.7px}
+.flows .flex,.savings .flex{gap:7px}
+.flows svg,.savings svg{width:18px;height:18px;color:var(--fg)}
+.flows big{margin-top:13px;font-weight:800}
+.savings button{display:block}
+.savings big{margin-top:10px}
+.track{height:5px}
+.pair{gap:11px}
+.profile-avatar,.pill{flex:none}
+.identity{flex:1;overflow-wrap:anywhere}
+.metric{font-size:20px;letter-spacing:-.7px;font-weight:800}
+.pill{min-height:30px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0 4px;overflow-wrap:anywhere}
+.profile-grid strong{font-size:16px}
+.secondary{border-radius:11px;border:1px solid #393939;background:#111;padding:9px 12px;font-size:12px;min-height:36px}
+.remove-photo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.remove-photo input{width:18px;min-height:18px;margin:0}
+.atl-dot{color:var(--muted)}
+.atl-dot[data-state=ok]{color:var(--g)}
+.atl-dot[data-state=waiting]{color:var(--z)}
+.atl-row button{border-radius:11px;min-width:0;padding:10px 6px;font-size:clamp(12px,3.55vw,14px)}
+.atl-row .primary{background:#f7f7f7}
+nav{padding:9px 4px calc(9px + env(safe-area-inset-bottom));isolation:isolate}
+body:not(.light) nav{background:#050505ed}
+nav::before{content:"";position:absolute;top:5px;left:4px;width:calc((100% - 8px)/5);height:46px;border:1px solid #777;border-radius:13px;background:linear-gradient(145deg,#ffffff1c,#ffffff05);box-shadow:0 0 17px #fff2,inset 0 0 12px #fff1;transform:translateX(calc(var(--tab,0)*100%));transition:transform .38s cubic-bezier(.2,.8,.2,1);pointer-events:none;box-sizing:border-box}
+nav button{position:relative;font-size:clamp(8px,2.25vw,10px);display:grid;justify-items:center;align-content:center;gap:4px}
+nav svg,.profile-icon{display:block;width:21px;height:21px;line-height:21px;font-size:19px;margin:0}
+body:not(.light) nav button:not(.active) svg{filter:none}
+nav button.active{text-shadow:0 0 10px #fff9}
+nav button.active :is(svg,span){transform:translateY(-1px) scale(1.1)}
+.light :is(.secondary,.pill){background:white;color:#222;border-color:#ddd}
+.light :is(.subtitle,.card-title,.eyebrow,.tiny,.hero small,.flows .flex,.savings .flex,summary,section h2){color:#555}
+.light nav::before{background:#0001}
+@media(max-width:365px){section{padding:12px}.flows .flex{font-size:10px;letter-spacing:.7px}.atl-row>button{flex-basis:100%}.topbar{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){nav::before{transition:none}}
 </style><link rel="stylesheet" href="./intro.css"><body>
 <div id="splash" role="dialog" aria-modal="true" aria-labelledby="intro-title">
   <div class="intro-stage">
@@ -35,4 +103,4 @@ button.plus svg{filter:none;width:21px}
   </div>
   <button id="startApp" type="button">Войти</button>
 </div>
-<div id="appShell" inert><header>ATLANT FINANCE<small>PERSONAL FINANCE TRACKER</small></header><main id="app">Загрузка…</main><nav></nav><dialog id="modal"></dialog><input hidden type=file id="backup" style="display:none" accept=".json,application/json"></div><script src="app.js"></script></body></html>
+<div id="appShell" inert><header class="topbar"><div><div class="brand">ATLANT FINANCE</div><div class="subtitle">PERSONAL FINANCE TRACKER</div></div><div id="todayLabel" class="today"></div></header><input type="file" accept="image/*" hidden style="display:none" id="avatarInput"><main id="app">Загрузка…</main><nav></nav><dialog id="modal"></dialog><input hidden type=file id="backup" style="display:none" accept=".json,application/json"></div><script src="app.js"></script></body></html>
