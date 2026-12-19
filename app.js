@@ -1,17 +1,17 @@
 'use strict';
 const $=s=>document.querySelector(s), app=$('#app'),modal=$('#modal');
 const paths=[
-'M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 7H21L16 2M21 17H3L8 22','M2 5H22V19H2ZM2 10H22M6 15H10','M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22A9 9 0 0 0 14 2Z','M3 6H8M12 6H21M3 18H14M18 18H21M8 3H12V9H8ZM14 15H18V21H14Z',
-'M2 5H22V17H2ZM5 20H19M15 11A3 3 0 1 0 9 11A3 3 0 1 0 15 11M5 10V12M19 10V12','M2 10L14 4L19 14L7 20ZM12 12A2 2 0 1 0 8 12A2 2 0 1 0 12 12M16 8Q18 3 23 3L21 8L18 10M6 6L2 4L3 8','M9 8L6 3L12 4L18 3L15 8Q28 22 12 22Q-4 22 9 8ZM8 8H16M12 12V18M14 13H10V15H14V17H10',
+'M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 7H21L16 2M21 17H3L8 22','M2 5H22V19H2ZM2 10H22M6 15H10','M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22A9 9 0 0 0 14 2Z','M10 2H14L14.6 4.7L17 6L19.6 5.3L21.6 8.7L19.6 10.6V13.4L21.6 15.3L19.6 18.7L17 18L14.6 19.3L14 22H10L9.4 19.3L7 18L4.4 18.7L2.4 15.3L4.4 13.4V10.6L2.4 8.7L4.4 5.3L7 6L9.4 4.7ZM15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0',
+'M2 5H22V17H2ZM5 20H19M15 11A3 3 0 1 0 9 11A3 3 0 1 0 15 11M5 10V12M19 10V12','M5 3H19V21L15.5 19L12 21L8.5 19L5 21ZM9 8H15M9 12H13','M9 8L6 3L12 4L18 3L15 8Q28 22 12 22Q-4 22 9 8ZM8 8H16M12 12V18M14 13H10V15H14V17H10',
 'M3 3H6L9 16H19L22 7H7M10 20H11M17 20H18','M3 16V10L6 4H18L21 10V18H3ZM4 10H20M7 14H8M16 14H17M6 18V21M18 18V21','M2 10V14M5 6V18M8 8V16M8 12H16M16 8V16M19 6V18M22 10V14','M2 8Q12 -1 22 8M6 12Q12 6 18 12M9 16Q12 13 15 16M12 20H12.1','M4 8H20V22H4ZM8 10V6A4 4 0 1 1 16 6V10','M3 6H21V20H3ZM8 6V3H16V6M3 12H21M12 11V14','M4 5H20V17H4ZM2 20H22','M3 12H21M12 3V21','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21','M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z'];
-const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>';
-const palette=['#20c65e','#ed242b','#ad62ff','#00e6bd','#ff56af','#979ba6','#ffdb23','#e76b0a','#356aff','#41cfff'];
-const names=['Dashboard','Транзакции','Счета','Статистика','Настройки','Цели','Бюджет','Постоянные траты','Категории'];
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>';
+const palette=['#65efa0','#ff555d','#d1d7df','#69baff','#f8f8f8','#858585','#ffcc6b','#bd805b','#477ba8','#48ab74'];
+const names=['Главная','Транзакции','Счета','Статистика','Настройки','Цели','Бюджет','Постоянные траты','Категории'];
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const money=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const pad=n=>String(n).padStart(2,'0'),today=()=>{let d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const date=s=>s.split('-').reverse().join('.'),uid=()=>crypto.randomUUID();
-let month=today().slice(0,7),p=0,kind='out',db,D={version:1,profile:'',light:false,tx:[],accounts:[],goals:[],fixed:[],cats:['Продукты','Транспорт','Спорт','Связь','Покупки','Зарплата','Фриланс'].map((name,i)=>({name,id:'c'+i,type:i<5?'out':'in',value:0,icon:i+8,color:[0,8,1,3,2,0,9][i]}))};
+let month=today().slice(0,7),p=0,kind='out',db,D={version:1,profile:'',light:false,tx:[],accounts:[],goals:[],fixed:[],cats:[]};
 const lookup=(k,id)=>D[k].find(x=>x.id===id),account=id=>lookup('accounts',id),cat=id=>lookup('cats',id);
 const change=(x,id)=>x.type==='move'?(x.to===id?x.value:0)-(x.acc===id?x.value:0):x.acc===id?(x.type==='in'?1:-1)*x.value:0;
 const balance=id=>(account(id)?.value||0)+sum(D.tx,x=>change(x,id));
@@ -47,12 +47,14 @@ document.body.classList.toggle('light',D.light);
 $('nav').innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,icon(i)+n,Math.min(p,4)===i?'active':'')).join('');
 let key=[null,'tx','accounts',null,null,'goals','cats','fixed','cats'][p];
 let h='<div class="row">'+(p>=5?btn('go:4','‹','plus'):'')+'<h1>'+names[p]+'</h1>'+(key?btn(key,'+',p===1?'plus fab':'plus'):'')+'</div>';
-if([0,1,3,6,7].includes(p))h+='<div class="row">'+btn('month:-1','‹','plus')+btn('month:0',new Date(month+'-01T12:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),'')+btn('month:1','›','plus')+'</div>';
+if(!p)h='<div class="row"><h1>Главная</h1><small class="today">'+new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).toUpperCase()+'</small></div>';
+const arrow=(id,d)=>btn('month:'+id,'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>'+(id<0?'Предыдущий':'Следующий')+' месяц</title><path d="'+d+'"/></svg>','plus');
+if([0,1,3,6,7].includes(p))h+='<div class="row">'+arrow(-1,'M15 5L8 12L15 19')+btn('month:0',new Date(month+'-01T12:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),'')+arrow(1,'M9 5L16 12L9 19')+'</div>';
 if(!p)h+=dashboard();
 if(p===1)h+='<input id="q" placeholder="Поиск операций"><div id="results">'+transactions()+'</div>';
 if(p===2)h+=wrap('Общий баланс <big>'+money(total())+'</big>')+D.accounts.map(a=>wrap(btn('accounts:'+a.id,title(2,a.name)+'<b>'+money(balance(a.id))+'</b>'))).join('')+(balance('')?wrap('Без счёта · '+money(balance(''))):'')+(D.accounts.length>=2?btn('transfer','Перевести','primary'):'');
 if(p===3)h+=stats();
-if(p===4)h+=wrap(btn('profile',esc(D.profile||'Профиль')+' ›'))+wrap([5,6,7,8].map((i,j)=>btn('go:'+i,title([16,7,17,18][j],names[i])+' ›','row item')).join(''))+wrap(btn('theme','Оформление · '+(D.light?'Светлое':'Тёмное'))+btn('export','Экспорт данных')+btn('import','Импорт данных'));
+if(p===4)h+=wrap(btn('profile',esc(D.profile||'Профиль')+' ›'))+wrap([5,6,7,8].map((i,j)=>btn('go:'+i,title([16,7,17,18][j],names[i])+' ›','row item')).join(''))+wrap(btn('theme','Оформление · '+(D.light?'Светлое':'Тёмное'))+btn('export','Экспорт данных')+btn('import','Импорт данных'))+cloudPanel()+'<footer class="row"><div>Разработчик<small>Atlant · Finance 1.0</small></div><a href="https://t.me/aatlant" target="_blank" rel="noopener noreferrer">@aatlant ↗</a></footer>';
 if(p===5)h+=wrap('Накопления <big>'+paint('z',money(sum(D.goals,g=>g.saved)))+'</big>')+D.goals.map(g=>wrap(btn('goals:'+g.id,'<span class="row">'+esc(g.name)+'<b>'+money(g.saved)+'</b></span>'+progress(g.saved,g.value,true)+(g.date?date(g.date):''),'block')+btn('deposit:'+g.id,'Пополнить +'))).join('');
 if(p===6){let cs=D.cats.filter(c=>c.type==='out'&&c.value);h+=wrap('Потрачено в пределах категорий с лимитом <big>'+money(sum(cs,amount))+'</big>'+progress(sum(cs,amount),sum(cs,c=>c.value),false))+wrap(listCats('out',true))}
 if(p===7)h+=wrap('Ежемесячно <big>'+money(sum(D.fixed,f=>f.value))+'</big>')+D.fixed.slice().sort((a,b)=>a.day-b.day).map(f=>wrap(btn('fixed:'+f.id,'<span>'+esc(f.name)+'<small>'+f.day+' числа</small></span><b>'+money(f.value)+'</b>')+(period().some(t=>t.fixedId===f.id)?paint('g','Оплачено ✓'):btn('pay:'+f.id,'Отметить оплату')))).join('');
@@ -61,11 +63,11 @@ app.innerHTML=h;if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactio
 }
 
 function save(next){
-let t=db.transaction('state','readwrite');t.objectStore('state').put(next,'data');t.oncomplete=()=>{D=next;modal.close();render()};t.onabort=()=>alert('Ошибка сохранения')
+persist(next).catch(()=>alert("Ошибка сохранения на устройстве"))
 }
 function form(name,h,submit,del){
-modal.innerHTML='<div class="row"><h2>'+name+'</h2>'+btn('close','✕','')+'</div><form>'+h+'<button class="primary">Сохранить</button></form>'+(del?btn('del','Удалить','danger'):'');
-modal.showModal();$('form').onsubmit=e=>{e.preventDefault();try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};
+modal.innerHTML='<div class="row"><h2>'+name+'</h2>'+btn('close','✕','')+'</div><form autocomplete="off">'+h+'<button class="primary">Сохранить</button></form>'+(del?btn('del','Удалить','danger'):'');
+modal.showModal();modal.oncancel=e=>{if(locked)e.preventDefault()};$('form').onsubmit=e=>{e.preventDefault();try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};
 if(del)$('.danger').onclick=()=>{if(confirm('Удалить запись?'))del()}
 }
 const input=(k,t,v='',type='text',extra='required')=>'<label>'+t+'<input name="'+k+'" value="'+esc(v)+'" type="'+type+'" '+extra+'></label>';
@@ -100,10 +102,12 @@ if(k==='tx'){let t=$('[name=type]');t.onchange=()=>{$('#cf').innerHTML=t.value==
 document.onclick=e=>{
 let action=e.target.closest('[data-a]')?.dataset.a;if(!action)return;
 let [k,id]=action.split(':');
+if(k==='cloud')return cloudAction(id);
+if(locked)return;
 if(k==='go'){p=+id;window.scrollTo(0,0);render()}
 if(k==='month'){let d=new Date(month+'-01T12:00');d.setMonth(d.getMonth()+Number(id));month=+id?d.getFullYear()+'-'+pad(d.getMonth()+1):today().slice(0,7);render()}
 if(k==='kind'){kind=id;render()}
-if(k==='close')modal.close();
+if(k==='close'){modal.close();modal.replaceChildren()}
 if(['accounts','cats','fixed','goals','tx'].includes(k))edit(k,id);
 if(k==='transfer')edit('tx','',{type:'move'});
 if(k==='pay'){let f=lookup('fixed',id),[y,m]=month.split('-');edit('tx','',{...f,type:'out',fixedId:id,date:month+'-'+pad(Math.min(f.day,new Date(+y,+m,0).getDate()))})}
@@ -113,9 +117,9 @@ if(k==='profile')form('Профиль',input('name','Имя',D.profile),v=>save(
 if(k==='export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='ATLANT-Finance-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 if(k==='import')$('#backup').click()
 };
-$('#backup').onchange=async e=>{
-try{let b=JSON.parse(await e.target.files[0].text());
-if(!b||b.version!==1||!['tx','accounts','cats','fixed','goals'].every(k=>Array.isArray(b[k])&&b[k].every(x=>typeof x.name==='string'&&typeof x.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(x.id)&&Number.isSafeInteger(x.value)))||b.cats.some(x=>!Number.isInteger(x.icon)||!paths[x.icon]||!Number.isInteger(x.color)||!palette[x.color])||b.goals.some(x=>!Number.isSafeInteger(x.saved)||x.date&&!/^\d{4}-\d\d-\d\d$/.test(x.date))||b.fixed.some(x=>!Number.isInteger(x.day))||b.tx.some(x=>!/^\d{4}-\d\d-\d\d$/.test(x.date)||x.type==='move'&&!b.accounts.some(a=>a.id===x.to)))throw Error();
+function validate(b){
+
+if(!b||typeof b.profile!=='string'||b.version!==1||!['tx','accounts','cats','fixed','goals'].every(k=>Array.isArray(b[k])&&b[k].every(x=>typeof x.name==='string'&&typeof x.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(x.id)&&Number.isSafeInteger(x.value)))||b.cats.some(x=>!Number.isInteger(x.icon)||!paths[x.icon]||!Number.isInteger(x.color)||!palette[x.color])||b.goals.some(x=>!Number.isSafeInteger(x.saved)||x.date&&!/^\d{4}-\d\d-\d\d$/.test(x.date))||b.fixed.some(x=>!Number.isInteger(x.day))||b.tx.some(x=>!/^\d{4}-\d\d-\d\d$/.test(x.date)||x.type==='move'&&!b.accounts.some(a=>a.id===x.to)))throw Error();
 for(let key of ['accounts','tx','fixed','goals','cats']){
 let ids=new Set();
 for(let x of b[key]){
@@ -128,9 +132,193 @@ if(t.value<=0||typeof t.acc!=='string'||(t.acc&&!b.accounts.some(a=>a.id===t.acc
 if(b.tx.includes(t)&&(typeof t.date!=='string'||!['move','out','in'].includes(t.type)))throw Error();
 if(t.type==='move'?(!t.acc||t.to===t.acc):!b.cats.some(c=>c.id===t.cat&&c.type===(t.type||'out')))throw Error()
 }
+return b}
+$('#backup').onchange=async e=>{
+try{let b=validate(JSON.parse(await e.target.files[0].text()))
 if(confirm('Заменить текущие данные копией?'))save(b)
 }catch{alert('Неверный файл')}e.target.value=''
 };
 let req=indexedDB.open('ATLANT_FINANCE_DEV',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onerror=()=>app.textContent='Не удалось открыть хранилище';
-req.onsuccess=()=>{db=req.result;let r=db.transaction('state').objectStore('state').get('data');r.onsuccess=()=>{D=r.result||D;render()}};
+req.onsuccess=()=>{db=req.result;restore()};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js');
+
+$('#startApp').onclick=()=>{
+  const splash=$('#splash')
+  $('#startApp').disabled=true
+  splash.classList.add('starting')
+  setTimeout(()=>{splash.remove();$('#appShell').inert=false},1650)
+}
+
+const PROJECT="https://oxincivuxcponxqissca.supabase.co",PUBLIC_KEY="sb_publishable_PjA_QsX7_b1NrXcQlOgjmw_brR5m_ZL",SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1',AUTH_KEY='atlant-finance-auth-v1';
+const blank=D
+let client,loading,owner='',email='',rev=0,dirty=false,status='',running,locked=false
+function cloudPanel(){
+  return wrap('<h2>ATLANT Core</h2><small id="sync" role="status">'+esc(status||'Данные на этом устройстве')+'</small>'+
+    (owner?'<small>'+esc(email)+'</small>'+btn('cloud:sync','Синхронизировать')+btn('cloud:logout','Выйти'):
+    btn('cloud:login','Войти по почте')+btn('cloud:signup','Создать аккаунт')))
+}
+function report(s){
+  status=s
+  if($('#sync'))$('#sync').textContent=s
+}
+async function connect(){
+  if(client)return client
+  if(!window.supabase){
+    if(!loading)loading=new Promise((resolve,reject)=>{
+      const tag=document.createElement('script')
+      tag.src=SDK;tag.crossOrigin='anonymous';tag.referrerPolicy='no-referrer'
+      const timer=setTimeout(()=>reject(Error()),10000)
+      tag.onload=()=>{clearTimeout(timer);resolve()};tag.onerror=()=>{clearTimeout(timer);reject()};document.head.append(tag)
+    }).finally(()=>loading=null)
+    await loading
+  }
+  return client??=window.supabase.createClient(PROJECT,PUBLIC_KEY,{auth:{
+    storageKey:AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false
+  }})
+}
+function read(key){
+  return new Promise((resolve,reject)=>{
+    const r=db.transaction('state').objectStore('state').get(key)
+    r.onsuccess=()=>resolve(r.result);r.onerror=reject
+  })
+}
+function write(key,value){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('state','readwrite')
+    tx.objectStore('state').put(value,key)
+    tx.oncomplete=resolve;tx.onabort=reject
+  })
+}
+function cache(){
+  return write('core:'+owner,{data:D,rev,dirty})
+}
+async function persist(next){
+  if(locked)return
+  const key=owner, previous=D, pending=dirty
+  D=next;dirty=!!key
+  try{
+    if(key)await cache()
+    else await write('data',next)
+  }catch(error){
+    if(D===next){D=previous;dirty=pending}
+    throw error
+  }
+  if(key!==owner)return
+  modal.close();render()
+  if(owner)sync()
+}
+function sync(manual=false){
+  if(!owner)return
+  if(running)return running
+  running=exchange(manual).catch(()=>report(dirty?'Сохранено на устройстве · повторите синхронизацию':'Нет связи с облаком · повторите вход или синхронизацию')).finally(()=>running=null)
+  return running
+}
+async function exchange(manual){
+  report('Синхронизация…')
+  const api=await connect()
+  const session=(await api.auth.getSession()).data.session
+  if(session?.user.id!==owner)throw Error()
+  const table=()=>api.from('finance_state')
+  const {data:row,error}=await table().select('revision,payload').eq('user_id',owner).maybeSingle()
+  if(error)throw error
+  if(dirty && (row?.revision||0)!==rev){
+    if(row && JSON.stringify(normalize(row.payload))===JSON.stringify(normalize(D))){
+      rev=row.revision;dirty=false;await cache()
+    }else if(!manual||!row||!confirm('В облаке другая версия. Загрузить её вместо местной? Чтобы сохранить свою, сначала отмени и сделай экспорт.')){
+      report('Версии различаются · синхронизируйте вручную');return
+    }else dirty=false
+  }
+  if(!dirty && row && row.revision!==rev){
+    if(modal.open){report('Обновление доступно · закройте форму и синхронизируйте');return}
+    D=validate(row.payload);rev=row.revision;await cache();render()
+  }
+  if(!row && rev){report('Облачная запись недоступна');return}
+  while(dirty){
+    const snapshot=D
+    const op=rev?table().update({payload:snapshot}).eq('user_id',owner).eq('revision',rev):table().insert({payload:snapshot})
+    const saved=await op.select('revision').single()
+    if(saved.error)throw saved.error
+    rev=saved.data.revision;dirty=snapshot!==D
+    await cache()
+  }
+  report('Синхронизировано · версия '+rev)
+}
+function normalize(obj){
+  if(Array.isArray(obj))return obj.map(normalize)
+  if(!obj||typeof obj!=='object')return obj
+  return Object.fromEntries(Object.keys(obj).sort().map(k=>[k,normalize(obj[k])]))
+}
+async function activate(user){
+  const local=await read('core:'+user.id)
+  const guest=D
+  owner=user.id;email=user.email;rev=local?.rev||0;dirty=local?.dirty||false
+  D=local?.data||blank
+  modal.close();render()
+  if(local){sync();return}
+  await sync()
+  if(!rev&&!dirty&&status.startsWith('Синхронизировано')){
+    const hasData=guest.profile||['accounts','goals','tx','cats','fixed'].some(k=>guest[k].length)
+    if(hasData&&confirm('Облако пустое. Скопировать в него местные данные Finance?'))D=guest
+    dirty=true;await cache();render();await sync()
+  }
+}
+async function guestData(){
+  const data=await read('data')||blank
+  const defaults=['Продукты','Транспорт','Спорт','Связь','Покупки','Зарплата','Фриланс'].map((name,i)=>({name,id:'c'+i,type:i<5?'out':'in',value:0,icon:i+8,color:[0,8,1,3,2,0,9][i]}))
+  return {...data,cats:data.cats.filter(c=>!defaults.some(d=>d.id===c.id&&d.name===c.name&&d.type===c.type&&d.icon===c.icon&&d.color===c.color&&d.value===c.value)||[...data.tx,...data.fixed].some(t=>t.cat===c.id))}
+}
+async function restore(){
+  locked=true;app.inert=true
+  try{
+    D=await guestData()
+    render()
+    const stored=JSON.parse(localStorage.getItem(AUTH_KEY)||'null')
+    if(stored?.user?.id && await read('core:'+stored.user.id)){
+      await activate(stored.user)
+    }else if(stored){
+      const api=await connect()
+      const session=(await api.auth.getSession()).data.session
+      if(session)await activate(session.user)
+      else report('Войдите снова · показаны местные данные')
+    }
+  }catch{report('Не удалось восстановить подключение')}
+  finally{locked=false;app.inert=false}
+}
+async function cloudAction(action){
+  if(locked)return
+  if(action==='sync')return sync(true)
+  if(action==='logout'){
+    if(!client){try{await connect()}catch{report('Для выхода нужна сеть');return}}
+    if(running)await running
+    if(dirty&&!confirm('Есть несохранённые в облаке изменения. Они останутся на этом устройстве до повторного входа. Выйти?'))return
+    locked=true
+    try{
+      const result=await client.auth.signOut({scope:'local'})
+      if(result.error)throw result.error
+      owner=email=status='';dirty=false;rev=0;D=await guestData();render()
+    }catch{report('Не удалось выйти')}finally{locked=false}
+    return
+  }
+  const register=action==='signup'
+  const title=register?'Создать аккаунт':'Войти в ATLANT Core'
+  form(title,input('email','Почта','','email','required autocomplete="email"')+
+    input('password','Пароль','','password','required autocomplete="'+(register?'new':'current')+'-password"')+'<small id="authError" role="alert"></small>',async values=>{
+    if(locked)return
+    locked=true
+    const submit=$('form .primary')
+    submit.disabled=true
+    try{
+      const api=await connect()
+      const {data,error}=await api.auth[register?'signUp':'signInWithPassword'](values)
+      if(error){$('#authError').textContent=error.message;return}
+      if(!data.session){modal.close();report('Подтвердите почту и войдите в Finance');return}
+      app.inert=true
+      await activate(data.user)
+    }catch{if($('#authError')&&modal.open)$('#authError').textContent='Ошибка подключения. Попробуйте ещё раз.'
+      else report('Ошибка подключения')}
+    finally{submit.disabled=false;locked=false;app.inert=false}
+  })
+  $('form .primary').textContent=title
+}
+window.addEventListener('online',()=>{if(!locked)sync()})
+window.addEventListener('focus',()=>{if(!locked&&!modal.open)sync()})
