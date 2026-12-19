@@ -1,0 +1,136 @@
+'use strict';
+const $=s=>document.querySelector(s), app=$('#app'),modal=$('#modal');
+const paths=[
+'M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 7H21L16 2M21 17H3L8 22','M2 5H22V19H2ZM2 10H22M6 15H10','M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22A9 9 0 0 0 14 2Z','M3 6H8M12 6H21M3 18H14M18 18H21M8 3H12V9H8ZM14 15H18V21H14Z',
+'M2 5H22V17H2ZM5 20H19M15 11A3 3 0 1 0 9 11A3 3 0 1 0 15 11M5 10V12M19 10V12','M2 10L14 4L19 14L7 20ZM12 12A2 2 0 1 0 8 12A2 2 0 1 0 12 12M16 8Q18 3 23 3L21 8L18 10M6 6L2 4L3 8','M9 8L6 3L12 4L18 3L15 8Q28 22 12 22Q-4 22 9 8ZM8 8H16M12 12V18M14 13H10V15H14V17H10',
+'M3 3H6L9 16H19L22 7H7M10 20H11M17 20H18','M3 16V10L6 4H18L21 10V18H3ZM4 10H20M7 14H8M16 14H17M6 18V21M18 18V21','M2 10V14M5 6V18M8 8V16M8 12H16M16 8V16M19 6V18M22 10V14','M2 8Q12 -1 22 8M6 12Q12 6 18 12M9 16Q12 13 15 16M12 20H12.1','M4 8H20V22H4ZM8 10V6A4 4 0 1 1 16 6V10','M3 6H21V20H3ZM8 6V3H16V6M3 12H21M12 11V14','M4 5H20V17H4ZM2 20H22','M3 12H21M12 3V21','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21','M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z'];
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>';
+const palette=['#20c65e','#ed242b','#ad62ff','#00e6bd','#ff56af','#979ba6','#ffdb23','#e76b0a','#356aff','#41cfff'];
+const names=['Dashboard','Транзакции','Счета','Статистика','Настройки','Цели','Бюджет','Постоянные траты','Категории'];
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const money=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const pad=n=>String(n).padStart(2,'0'),today=()=>{let d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const date=s=>s.split('-').reverse().join('.'),uid=()=>crypto.randomUUID();
+let month=today().slice(0,7),p=0,kind='out',db,D={version:1,profile:'',light:false,tx:[],accounts:[],goals:[],fixed:[],cats:['Продукты','Транспорт','Спорт','Связь','Покупки','Зарплата','Фриланс'].map((name,i)=>({name,id:'c'+i,type:i<5?'out':'in',value:0,icon:i+8,color:[0,8,1,3,2,0,9][i]}))};
+const lookup=(k,id)=>D[k].find(x=>x.id===id),account=id=>lookup('accounts',id),cat=id=>lookup('cats',id);
+const change=(x,id)=>x.type==='move'?(x.to===id?x.value:0)-(x.acc===id?x.value:0):x.acc===id?(x.type==='in'?1:-1)*x.value:0;
+const balance=id=>(account(id)?.value||0)+sum(D.tx,x=>change(x,id));
+const total=()=>sum(D.accounts,a=>balance(a.id))+balance('');
+const period=()=>D.tx.filter(x=>x.date.startsWith(month)),amount=c=>sum(period().filter(x=>x.cat===c.id),x=>x.value);
+const tone=r=>r>=1?'z':r>=.667?'g':r>=.333?'o':'r';
+function progress(n,v,income){
+let r=v?n/v:0,c=!v?'fg':income?tone(r):r>=1?'r':'g',pct=Math.round(r*1000)/10;
+return `<div style="--c:var(--${c})"><div class="track"><div style="width:${v?Math.min(r*100,100):100}%"></div></div>${v?`<small class="row"><span>${income?'Цель':'Лимит'} · ${money(v)}</span><b class="lit">${income&&r>=1?'100%'+(r>1?'<sup>+'+(Math.round((r-1)*1000)/10||'&lt;0,1')+'%</sup>':''):pct+'%'}</b></small>`:''}</div>`}
+const btn=(a,t,cl='row')=>`<button type="button" class="${cl}" data-a="${a}">${t}</button>`,empty=s=>'<div class="empty">'+s+'</div>',title=(i,n)=>'<span class="flex">'+icon(i)+esc(n)+'</span>',paint=(c,t)=>'<span class="lit" style="--c:var(--'+c+')">'+t+'</span>';
+function listCats(type,all=false){
+let cs=D.cats.filter(c=>c.type===type&&(all||c.value||amount(c)));
+return cs.map(c=>btn('cats:'+c.id,`<div class="row">${title(c.icon,c.name)}<b class="amount">${money(amount(c))}</b></div>`+progress(amount(c),c.value,type==='in'),'item block')).join('')||empty('Пока нет записей')}
+function dashboard(){
+let inc=sum(period().filter(x=>x.type==='in'),x=>x.value),out=sum(period().filter(x=>x.type==='out'),x=>x.value);
+return `<section class="hero">${btn('go:2','<small>Общий баланс</small><strong>'+money(total())+'</strong>','block')}</section><div class="pair"><section>${title(5,'Доходы')}<big>${paint('g',money(inc))}</big></section><section>${title(6,'Расходы')}<big>${paint('r',money(out))}</big></section></div><section>${btn('go:5',title(7,'Накопления')+'<big>'+paint('z',money(sum(D.goals,x=>x.saved)))+'</big>')}</section>`+['out','in'].map((k,i)=>`<section><details open><summary>${i?'Доходы':'Расходы'} по категориям</summary>${listCats(k)}${btn(i?'go:8':'go:6','<small>'+(i?'Настроить категории':'Открыть бюджет')+' ↗</small>')}</details></section>`).join('')}
+function transactions(q=''){
+let last='',s='';
+for(let x of period().sort((a,b)=>b.date.localeCompare(a.date))){
+let a=account(x.acc)?.name||'',m=x.type==='move',n=x.name||cat(x.cat)?.name||'Перевод';
+if(![n,a,cat(x.cat)?.name,account(x.to)?.name].join(' ').toLowerCase().includes(q.toLowerCase()))continue;
+if(last!==x.date)s+=(last?'</section>':'')+'<section><small>'+date(last=x.date)+'</small>';
+s+=btn('tx:'+x.id,`<span class="flex">${icon(cat(x.cat)?.icon??1)}<span>${esc(n)}${a?'<small>'+esc(a+(m?' → '+account(x.to).name:''))+'</small>':''}</span></span><b class="amount">${m?money(x.value):paint(x.type==='in'?'g':'r',(x.type==='in'?'+':'−')+money(x.value))}</b>`,'row item')}
+return s?s+'</section>':empty('Нет операций')}
+function stats(){
+let cs=D.cats.filter(c=>c.type===kind&&amount(c)).sort((a,b)=>amount(b)-amount(a)),n=sum(cs,amount),a=0;
+let stops=cs.map(c=>palette[c.color]+' '+a+'% '+(a+=100*amount(c)/n)+'%');
+return '<section><div class="pair">'+['out','in'].map((k,i)=>btn('kind:'+k,i?'Доходы':'Расходы',k===kind?'primary':'')).join('')+'</div>'+(n?`<div class="ring" style="background:conic-gradient(${stops})"><b>${money(n)}</b></div>`+cs.map(c=>btn('cats:'+c.id,`<span class="flex"><i class="dot" style="--c:${palette[c.color]}"></i>${esc(c.name)}</span><b class="amount">${money(amount(c))}<small>${(amount(c)*100/n).toFixed(1)}%</small></b>`,'row item')).join(''):empty('Нет операций'))+'</section>'}
+
+const wrap=t=>'<section>'+t+'</section>';
+function render(){
+document.body.classList.toggle('light',D.light);
+$('nav').innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,icon(i)+n,Math.min(p,4)===i?'active':'')).join('');
+let key=[null,'tx','accounts',null,null,'goals','cats','fixed','cats'][p];
+let h='<div class="row">'+(p>=5?btn('go:4','‹','plus'):'')+'<h1>'+names[p]+'</h1>'+(key?btn(key,'+',p===1?'plus fab':'plus'):'')+'</div>';
+if([0,1,3,6,7].includes(p))h+='<div class="row">'+btn('month:-1','‹','plus')+btn('month:0',new Date(month+'-01T12:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),'')+btn('month:1','›','plus')+'</div>';
+if(!p)h+=dashboard();
+if(p===1)h+='<input id="q" placeholder="Поиск операций"><div id="results">'+transactions()+'</div>';
+if(p===2)h+=wrap('Общий баланс <big>'+money(total())+'</big>')+D.accounts.map(a=>wrap(btn('accounts:'+a.id,title(2,a.name)+'<b>'+money(balance(a.id))+'</b>'))).join('')+(balance('')?wrap('Без счёта · '+money(balance(''))):'')+(D.accounts.length>=2?btn('transfer','Перевести','primary'):'');
+if(p===3)h+=stats();
+if(p===4)h+=wrap(btn('profile',esc(D.profile||'Профиль')+' ›'))+wrap([5,6,7,8].map((i,j)=>btn('go:'+i,title([16,7,17,18][j],names[i])+' ›','row item')).join(''))+wrap(btn('theme','Оформление · '+(D.light?'Светлое':'Тёмное'))+btn('export','Экспорт данных')+btn('import','Импорт данных'));
+if(p===5)h+=wrap('Накопления <big>'+paint('z',money(sum(D.goals,g=>g.saved)))+'</big>')+D.goals.map(g=>wrap(btn('goals:'+g.id,'<span class="row">'+esc(g.name)+'<b>'+money(g.saved)+'</b></span>'+progress(g.saved,g.value,true)+(g.date?date(g.date):''),'block')+btn('deposit:'+g.id,'Пополнить +'))).join('');
+if(p===6){let cs=D.cats.filter(c=>c.type==='out'&&c.value);h+=wrap('Потрачено в пределах категорий с лимитом <big>'+money(sum(cs,amount))+'</big>'+progress(sum(cs,amount),sum(cs,c=>c.value),false))+wrap(listCats('out',true))}
+if(p===7)h+=wrap('Ежемесячно <big>'+money(sum(D.fixed,f=>f.value))+'</big>')+D.fixed.slice().sort((a,b)=>a.day-b.day).map(f=>wrap(btn('fixed:'+f.id,'<span>'+esc(f.name)+'<small>'+f.day+' числа</small></span><b>'+money(f.value)+'</b>')+(period().some(t=>t.fixedId===f.id)?paint('g','Оплачено ✓'):btn('pay:'+f.id,'Отметить оплату')))).join('');
+if(p===8)h+=['out','in'].map(k=>wrap('<h2>'+(k==='out'?'Расходы':'Доходы')+'</h2>'+D.cats.filter(c=>c.type===k).map(c=>btn('cats:'+c.id,title(c.icon,c.name)+'<span>'+(c.value?money(c.value):'')+' <i class="dot" style="--c:'+palette[c.color]+'"></i></span>','row item')).join(''))).join('');
+app.innerHTML=h;if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactions(e.target.value)
+}
+
+function save(next){
+let t=db.transaction('state','readwrite');t.objectStore('state').put(next,'data');t.oncomplete=()=>{D=next;modal.close();render()};t.onabort=()=>alert('Ошибка сохранения')
+}
+function form(name,h,submit,del){
+modal.innerHTML='<div class="row"><h2>'+name+'</h2>'+btn('close','✕','')+'</div><form>'+h+'<button class="primary">Сохранить</button></form>'+(del?btn('del','Удалить','danger'):'');
+modal.showModal();$('form').onsubmit=e=>{e.preventDefault();try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};
+if(del)$('.danger').onclick=()=>{if(confirm('Удалить запись?'))del()}
+}
+const input=(k,t,v='',type='text',extra='required')=>'<label>'+t+'<input name="'+k+'" value="'+esc(v)+'" type="'+type+'" '+extra+'></label>';
+const num=(k,t,v,min=.01)=>input(k,t,v?v/100:'','number','inputmode="decimal" step=".01" min="'+min+'" '+(min>0?'required':''));
+const options=(k,t,a,v)=>'<label>'+t+'<select name="'+k+'">'+a.map(([id,n])=>'<option value="'+esc(id)+'" '+(id===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+const cents=v=>{let n=Math.round(Number(v||0)*100);if(!Number.isSafeInteger(n))throw Error('Проверь сумму');return n};
+function edit(k,id,init={}){
+const x=lookup(k,id)||init,types=[['out','Расход'],['in','Доход']],a=D.accounts.map(y=>[y.id,y.name]),acc=options('acc','Счёт',[['','Без счёта'],...a],x.acc),cats=t=>options('cat','Категория',D.cats.filter(y=>y.type===t).map(y=>[y.id,y.name]),x.cat);
+const used=!!id&&[...D.tx,...D.fixed].some(y=>k==='accounts'?(y.acc===id||y.to===id):k==='cats'&&y.cat===id);
+let h=input('name','Название',x.name,'text',k==='tx'?'':'required');
+if(k==='accounts')h+=num('value','Начальный баланс, ₽',x.value,-999999999);
+if(k==='goals')h+=num('value','Цель, ₽',x.value)+num('saved','Накоплено, ₽',x.saved,0)+input('date','Срок',x.date,'date','');
+if(k==='fixed')h+=num('value','Сумма, ₽',x.value)+input('day','Число месяца',x.day||1,'number','required min=1 max=31')+cats('out')+acc;
+if(k==='cats'){
+h+=options('type','Тип',types,x.type)+num('value','Лимит расходов или цель доходов, ₽',x.value,0);
+for(let f of ['icon','color']) h+=(f==='icon'?'Иконка':'Цвет в статистике')+'<div class="grid">'+(f==='icon'?paths:palette).map((s,i)=>'<label><input type="radio" name="'+f+'" value="'+i+'" '+((x[f]??0)===i?'checked':'')+'>'+(f==='icon'?icon(i):'<i class="dot" style="--c:'+s+'"></i>')+'</label>').join('')+'</div>'
+}
+if(k==='tx')h=options('type','Операция',[...types,['move','Перевод']],x.type)+num('value','Сумма, ₽',x.value)+h+'<div id="cf"></div>'+acc+'<div id="dest"></div>'+input('date','Дата',x.date||(today().startsWith(month)?today():month+'-01'),'date');
+form(({tx:'Операция',accounts:'Счёт',cats:'Категория',fixed:'Постоянная трата',goals:'Цель'})[k],h,v=>{
+v.name=v.name.trim();if(k!=='tx'&&!v.name)throw Error('Введи название');
+if(k==='cats'&&used&&x.type!==v.type)throw Error('Категория используется');
+if(k==='tx'&&v.type==='move'&&(!v.acc||!v.to||v.acc===v.to))throw Error('Выбери два разных счёта');
+if((k==='fixed'||k==='tx'&&v.type!=='move')&&!cat(v.cat))throw Error('Сначала добавь категорию');
+for(let f of ['value','saved'])if(f in v)v[f]=cents(v[f]);
+for(let f of ['icon','color','day'])if(f in v)v[f]=Number(v[f]);
+if(x.fixedId&&v.type==='out')v.fixedId=x.fixedId;
+v.id=id||uid();save({...D,[k]:id?D[k].map(y=>y.id===id?v:y):[v,...D[k]]})
+},id?()=>used?alert('Сначала измени связанные записи'):save({...D,[k]:D[k].filter(y=>y.id!==id)}):null);
+if(k==='tx'){let t=$('[name=type]');t.onchange=()=>{$('#cf').innerHTML=t.value==='move'?'':cats(t.value);$('#dest').innerHTML=t.value==='move'?options('to','Куда',a,x.to):''};t.onchange()}
+}
+
+document.onclick=e=>{
+let action=e.target.closest('[data-a]')?.dataset.a;if(!action)return;
+let [k,id]=action.split(':');
+if(k==='go'){p=+id;window.scrollTo(0,0);render()}
+if(k==='month'){let d=new Date(month+'-01T12:00');d.setMonth(d.getMonth()+Number(id));month=+id?d.getFullYear()+'-'+pad(d.getMonth()+1):today().slice(0,7);render()}
+if(k==='kind'){kind=id;render()}
+if(k==='close')modal.close();
+if(['accounts','cats','fixed','goals','tx'].includes(k))edit(k,id);
+if(k==='transfer')edit('tx','',{type:'move'});
+if(k==='pay'){let f=lookup('fixed',id),[y,m]=month.split('-');edit('tx','',{...f,type:'out',fixedId:id,date:month+'-'+pad(Math.min(f.day,new Date(+y,+m,0).getDate()))})}
+if(k==='deposit')form('Пополнить цель',num('value','Сумма, ₽'),v=>save({...D,goals:D.goals.map(g=>g.id===id?{...g,saved:g.saved+cents(v.value)}:g)}));
+if(k==='theme')save({...D,light:!D.light});
+if(k==='profile')form('Профиль',input('name','Имя',D.profile),v=>save({...D,profile:v.name}));
+if(k==='export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='ATLANT-Finance-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+if(k==='import')$('#backup').click()
+};
+$('#backup').onchange=async e=>{
+try{let b=JSON.parse(await e.target.files[0].text());
+if(!b||b.version!==1||!['tx','accounts','cats','fixed','goals'].every(k=>Array.isArray(b[k])&&b[k].every(x=>typeof x.name==='string'&&typeof x.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(x.id)&&Number.isSafeInteger(x.value)))||b.cats.some(x=>!Number.isInteger(x.icon)||!paths[x.icon]||!Number.isInteger(x.color)||!palette[x.color])||b.goals.some(x=>!Number.isSafeInteger(x.saved)||x.date&&!/^\d{4}-\d\d-\d\d$/.test(x.date))||b.fixed.some(x=>!Number.isInteger(x.day))||b.tx.some(x=>!/^\d{4}-\d\d-\d\d$/.test(x.date)||x.type==='move'&&!b.accounts.some(a=>a.id===x.to)))throw Error();
+for(let key of ['accounts','tx','fixed','goals','cats']){
+let ids=new Set();
+for(let x of b[key]){
+if(typeof x.id!=='string'||ids.has(x.id)||(key!=='accounts'&&x.value<0))throw Error();
+ids.add(x.id)
+}}
+if(b.cats.some(c=>!['in','out'].includes(c.type))||b.goals.some(g=>g.value<=0||g.saved<0||typeof g.date!=='string'))throw Error();
+for(let t of [...b.tx,...b.fixed]){
+if(t.value<=0||typeof t.acc!=='string'||(t.acc&&!b.accounts.some(a=>a.id===t.acc)))throw Error();
+if(b.tx.includes(t)&&(typeof t.date!=='string'||!['move','out','in'].includes(t.type)))throw Error();
+if(t.type==='move'?(!t.acc||t.to===t.acc):!b.cats.some(c=>c.id===t.cat&&c.type===(t.type||'out')))throw Error()
+}
+if(confirm('Заменить текущие данные копией?'))save(b)
+}catch{alert('Неверный файл')}e.target.value=''
+};
+let req=indexedDB.open('ATLANT_FINANCE_DEV',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onerror=()=>app.textContent='Не удалось открыть хранилище';
+req.onsuccess=()=>{db=req.result;let r=db.transaction('state').objectStore('state').get('data');r.onsuccess=()=>{D=r.result||D;render()}};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js');
