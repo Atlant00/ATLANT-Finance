@@ -52,7 +52,7 @@ body.light{--blue:#1262a0}
 .section-head h1{font-size:22px;letter-spacing:.3px;flex:1}
 .section-head .plus:not(.fab){flex:none;width:38px;min-height:38px;color:var(--fg);background:var(--panel);border:1px solid var(--line);font-size:23px}
 section,footer,dialog{border-radius:19px;min-width:0}
-body:not(.light) :is(section,footer,dialog){background:linear-gradient(145deg,#111,#060606);box-shadow:0 0 22px #fff1}
+body:not(.light) :is(section,footer,dialog){background:#000;box-shadow:none}
 body:not(.light) :is(h1,h2,.metric,big,.amount,.atl-email,.atl-kicker,.hero strong){text-shadow:0 0 13px #fff6}
 body:not(.light) .lit{text-shadow:0 0 13px color-mix(in srgb,currentColor 48%,transparent)}
 body:not(.light) svg{filter:drop-shadow(0 0 5px #fff5)}
@@ -80,7 +80,7 @@ body:not(.light) svg{filter:drop-shadow(0 0 5px #fff5)}
 .atl-row button{border-radius:11px;min-width:0;padding:10px 6px;font-size:clamp(12px,3.55vw,14px)}
 .atl-row .primary{background:#f7f7f7}
 nav{padding:9px 4px calc(9px + env(safe-area-inset-bottom));isolation:isolate}
-body:not(.light) nav{background:#050505ed}
+body:not(.light) nav{background:#000}
 nav::before{content:"";position:absolute;top:5px;left:4px;width:calc((100% - 8px)/5);height:46px;border:1px solid #777;border-radius:13px;background:linear-gradient(145deg,#ffffff1c,#ffffff05);box-shadow:0 0 17px #fff2,inset 0 0 12px #fff1;transform:translateX(calc(var(--tab,0)*100%));transition:transform .38s cubic-bezier(.2,.8,.2,1);pointer-events:none;box-sizing:border-box}
 nav button{position:relative;font-size:clamp(8px,2.25vw,10px);display:grid;justify-items:center;align-content:center;gap:4px}
 nav svg,.profile-icon{display:block;width:21px;height:21px;line-height:21px;font-size:19px;margin:0}
@@ -97,7 +97,7 @@ nav button.active :is(svg,span){transform:translateY(-1px) scale(1.1)}
 .segmented button.active{background:#eee;color:#050505;font-weight:800;box-shadow:0 0 12px #fff3}
 .light .segmented{background:#eee;border-color:#ddd}
 .light .segmented button.active{background:#111;color:#fff}
-.month-row button.plus[data-a^="month:"]{width:42px;height:42px;min-height:42px;flex:none;border-radius:13px;border-color:#aaa;background:linear-gradient(145deg,#ffffff10,transparent);box-shadow:0 0 12px #fff2,inset 0 0 9px #fff1}
+.month-row button.plus[data-a^="month:"]{width:42px;height:42px;min-height:42px;flex:none;border-radius:50%;border:1px solid var(--fg);background:transparent;box-shadow:0 0 10px #fff5,inset 0 0 8px #fff2}
 .month-row [data-a="month:0"]{font-size:15px;font-weight:600;letter-spacing:.1px}
 .month-row button.plus:active{transform:scale(.96)}
 .profile-grid{margin-bottom:10px}
@@ -109,6 +109,12 @@ nav button.active :is(svg,span){transform:translateY(-1px) scale(1.1)}
 .preferences a{text-decoration:underline}
 dialog .atl-tip{margin:8px 0 14px}
 @media(max-width:350px){.backup-actions button{font-size:11px;padding:8px 6px}}
+button[data-a="close"]{appearance:none;-webkit-appearance:none;display:grid;place-items:center;min-width:44px;color:var(--fg);background:transparent;border-radius:50%;-webkit-tap-highlight-color:transparent}
+button[data-a="close"]:focus{outline:none}
+button[data-a="close"]:focus-visible{outline:1px solid var(--fg)}
+button[data-a="close"] svg{pointer-events:none}
+body:not(.light) .month-row button.plus[data-a^="month:"]{border-color:white;color:white}
+nav button{min-width:0;font-size:clamp(9px,2.55vw,11px)}
 </style><link rel="stylesheet" href="./intro.css"><body>
 <div id="splash" role="dialog" aria-modal="true" aria-labelledby="intro-title">
   <div class="intro-stage">
@@ -120,4 +126,4 @@ dialog .atl-tip{margin:8px 0 14px}
   </div>
   <button id="startApp" type="button">Войти</button>
 </div>
-<div id="appShell" inert><header class="topbar"><div><div class="brand">ATLANT FINANCE</div><div class="subtitle">PERSONAL FINANCE TRACKER</div></div><div id="todayLabel" class="today"></div></header><input type="file" accept="image/*" hidden style="display:none" id="avatarInput"><main id="app">Загрузка…</main><nav></nav><dialog id="modal"></dialog><input hidden type=file id="backup" style="display:none" accept=".json,application/json"></div><script src="app.js?v=4"></script></body></html>
+<div id="appShell" inert><header class="topbar"><div><div class="brand">ATLANT FINANCE</div><div class="subtitle">PERSONAL FINANCE TRACKER</div></div><div id="todayLabel" class="today"></div></header><input type="file" accept="image/*" hidden style="display:none" id="avatarInput"><main id="app">Загрузка…</main><nav></nav><dialog id="modal"></dialog><input hidden type=file id="backup" style="display:none" accept=".json,application/json"></div><script src="app.js?v=5"></script></body></html>
