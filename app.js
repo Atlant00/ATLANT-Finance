@@ -246,12 +246,7 @@ $('#avatarInput').onchange=async e=>{
  finally{URL.revokeObjectURL(url)}
 }
 
-$('#startApp').onclick=()=>{
-  const splash=$('#splash')
-  $('#startApp').disabled=true
-  splash.classList.add('starting')
-  setTimeout(()=>{splash.remove();$('#appShell').inert=false},1650)
-}
+
 
 const PROJECT="https://oxincivuxcponxqissca.supabase.co",PUBLIC_KEY="sb_publishable_PjA_QsX7_b1NrXcQlOgjmw_brR5m_ZL",SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1',AUTH_KEY='atlant-finance-auth-v1';
 const blank=D
