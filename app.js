@@ -120,6 +120,10 @@ function profileCard(){
  return wrap('<div class="row"><div class="profile-avatar">'+(photo?'<img alt="" src="'+D.avatar+'">':'◉')+'</div><div class="identity"><div class="metric">'+esc(D.profile||'Профиль')+'</div><div class="tiny">ATLANT FINANCE</div></div><button type="button" class="pill" data-a="photo">Фото</button></div>'+
  '<div class="profile-grid">'+metric('Серия',streakLabel(D.tx),'z')+metric('Цели выполнены',D.goals.filter(g=>g.saved>=g.value).length,'blue')+'</div>'+btn('profile','Редактировать профиль','secondary'))
 }
+function addButton(key){
+  const label={tx:'операцию',accounts:'счёт',goals:'цель',cats:'категорию',fixed:'постоянную трату'}[key];
+  return `<button type="button" class="plus add-entry${key==='tx'?' fab':''}" data-a="${key}" aria-label="Добавить ${label}"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 10h12M10 4v12"/></svg></button>`;
+}
 function render(){
 FinanceUI.beforeRender(p);
 document.body.classList.toggle('light',D.light);
@@ -129,7 +133,7 @@ const nav=$('nav'), active=Math.min(p,4)
 nav.style.setProperty('--tab',active)
 nav.innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,navIcon(i)+n,active===i?'active':'')).join('');
 let key=[null,'tx','accounts',null,null,'goals','cats','fixed','cats'][p];
-let h='<div class="row">'+(p>=5?btn('go:4','‹','plus'):'')+'<h1>'+names[p]+'</h1>'+(key?btn(key,'+',p===1?'plus fab':'plus'):'')+'</div>';
+let h='<div class="row">'+(p>=5?btn('go:4','‹','plus'):'')+'<h1>'+names[p]+'</h1>'+(key?addButton(key):'')+'</div>';
 const context=['Главная','История операций','Мои финансы','Обзор финансов','Личный кабинет','Накопления','План расходов','Регулярные платежи','Мои финансы']
 h='<div class="eyebrow">'+context[p]+'</div>'+(p?h.replace('class="row"','class="row section-head"'):'')
 h+=pageTip()

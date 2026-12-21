@@ -141,3 +141,13 @@ html body .field textarea, html body .sheet-fields textarea {
 @media (max-width: 380px) {
   html:root body .sheet-fields input[type=date] { padding-inline: 4px }
 }
+
+/* Keep the add glyph independent of the iOS font baseline. */
+button.plus.add-entry {
+  display: grid; place-items: center;
+  box-sizing: border-box; height: 38px; padding: 0; line-height: 1;
+}
+button.plus.add-entry svg {
+  display: block; width: 20px; height: 20px; margin: 0;
+  color: inherit; filter: none; pointer-events: none;
+}
