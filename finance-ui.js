@@ -27,7 +27,11 @@ const FinanceUI = (() => {
         sign.className = 'sign';
         sign.textContent = '±';
         sign.setAttribute('aria-label','Изменить знак баланса');
-        input.parentElement.after(sign);
+        const label = input.parentElement;
+        const row = document.createElement('div');
+        row.className = 'balance-field';
+        label.before(row);
+        row.append(label,sign);
         sign.onclick = () => {
           input.value = input.value.startsWith('-') ? input.value.slice(1) : '-' + input.value;
           input.dispatchEvent(new Event('input',{bubbles:true}));
