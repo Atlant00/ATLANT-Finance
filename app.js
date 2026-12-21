@@ -160,7 +160,9 @@ persist(next).catch(()=>{
 }).finally(()=>{delete modal.dataset.busy})
 }
 function form(name,h,submit,del){
-modal.innerHTML='<div class="sheet"><div class="row sheet-header"><h2 id="sheetTitle">'+name+'</h2>'+'<button type="button" aria-label="Закрыть" data-a="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6L18 18M6 18L18 6"/></svg></button>'+'</div><form autocomplete="off"><div class="sheet-fields">'+h+'</div><div class="actions">'+(del?btn('del','Удалить','danger'):'')+'<button class="primary">Сохранить</button></div></form></div>';
+modal.innerHTML='<div class="sheet"><div class="sheet-header" tabindex="-1" autofocus><h2 id="sheetTitle">'+name+'</h2></div>'+
+  '<form autocomplete="off"><div class="sheet-fields">'+h+(del?btn('del','Удалить','danger'):'')+
+  '</div><div class="actions">'+btn('close','Отмена','secondary')+'<button class="primary">Сохранить</button></div></form></div>';
 FinanceUI.open();
 $('form').onsubmit=e=>{e.preventDefault();if(modal.dataset.busy||locked||!FinanceUI.check(e.target))return;try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};
 if(del)$('.danger').onclick=()=>{if(confirm('Удалить запись?'))del()}
