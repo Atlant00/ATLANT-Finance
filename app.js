@@ -110,7 +110,7 @@ function preferences(){
  <div class="backup-actions">${btn('export','Экспорт данных','primary')}${btn('import','Импорт данных','secondary')}</div>
  </section><section class="preferences">
  <div class="card-title">Разработчик</div>
- <div class="tiny">Atlant · ATLANT FINANCE</div>
+ <div class="tiny">Atlant · ATLANT FINANCE 1.1</div>
  <div class="tiny">Telegram: <a href="https://t.me/aatlant" target="_blank" rel="noopener noreferrer">@aatlant</a></div>
  </section>`
 }
@@ -121,6 +121,7 @@ function profileCard(){
  '<div class="profile-grid">'+metric('Серия',streakLabel(D.tx),'z')+metric('Цели выполнены',D.goals.filter(g=>g.saved>=g.value).length,'blue')+'</div>'+btn('profile','Редактировать профиль','secondary'))
 }
 function render(){
+FinanceUI.beforeRender(p);
 document.body.classList.toggle('light',D.light);
 $('#todayLabel').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).toUpperCase()
 $('#todayLabel').hidden=p!==0
@@ -143,15 +144,25 @@ if(p===5)h+=wrap('Накопления <big>'+paint('z',money(sum(D.goals,g=>g.s
 if(p===6){let cs=D.cats.filter(c=>c.type==='out'&&c.value);h+=wrap('Потрачено в пределах категорий с лимитом <big>'+money(sum(cs,amount))+'</big>'+progress(sum(cs,amount),sum(cs,c=>c.value),false))+wrap(listCats('out',true))}
 if(p===7)h+=wrap('Ежемесячно <big>'+money(sum(D.fixed,f=>f.value))+'</big>')+D.fixed.slice().sort((a,b)=>a.day-b.day).map(f=>wrap(btn('fixed:'+f.id,'<span>'+esc(f.name)+'<small>'+f.day+' числа</small></span><b>'+money(f.value)+'</b>')+(period().some(t=>t.fixedId===f.id)?paint('g','Оплачено ✓'):btn('pay:'+f.id,'Отметить оплату')))).join('');
 if(p===8)h+=['out','in'].map(k=>wrap('<h2>'+(k==='out'?'Расходы':'Доходы')+'</h2>'+D.cats.filter(c=>c.type===k).map(c=>btn('cats:'+c.id,title(c.icon,c.name)+'<span>'+(c.value?money(c.value):'')+' <i class="dot" style="--c:'+palette[c.color]+'"></i></span>','row item')).join(''))).join('');
-app.innerHTML=h;if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactions(e.target.value)
+app.innerHTML=h;
+nav.children[active].setAttribute('aria-current','page');
+FinanceUI.afterRender(p);
+if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactions(e.target.value)
 }
 
 function save(next){
-persist(next).catch(()=>alert("Ошибка сохранения на устройстве"))
+if(modal.dataset.busy)return;
+const sheet=modal.open && modal.firstElementChild;
+if(sheet){modal.dataset.busy='1';sheet.inert=true}
+persist(next).catch(()=>{
+  if(sheet)sheet.inert=false;
+  alert("Ошибка сохранения на устройстве")
+}).finally(()=>{delete modal.dataset.busy})
 }
 function form(name,h,submit,del){
-modal.innerHTML='<div class="row"><h2>'+name+'</h2>'+'<button type="button" aria-label="Закрыть" data-a="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6L18 18M6 18L18 6"/></svg></button>'+'</div><form autocomplete="off">'+h+'<button class="primary">Сохранить</button></form>'+(del?btn('del','Удалить','danger'):'');
-modal.showModal();modal.oncancel=e=>{if(locked)e.preventDefault()};$('form').onsubmit=e=>{e.preventDefault();try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};
+modal.innerHTML='<div class="sheet"><div class="row sheet-header"><h2 id="sheetTitle">'+name+'</h2>'+'<button type="button" aria-label="Закрыть" data-a="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6L18 18M6 18L18 6"/></svg></button>'+'</div><form autocomplete="off"><div class="sheet-fields">'+h+'</div><div class="actions">'+(del?btn('del','Удалить','danger'):'')+'<button class="primary">Сохранить</button></div></form></div>';
+FinanceUI.open();
+$('form').onsubmit=e=>{e.preventDefault();if(modal.dataset.busy||locked||!FinanceUI.check(e.target))return;try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};
 if(del)$('.danger').onclick=()=>{if(confirm('Удалить запись?'))del()}
 }
 const input=(k,t,v='',type='text',extra='required')=>'<label>'+t+'<input name="'+k+'" value="'+esc(v)+'" type="'+type+'" '+extra+'></label>';
@@ -189,10 +200,10 @@ let action=e.target.closest('[data-a]')?.dataset.a;if(!action)return;
 let [k,id]=action.split(':');
 if(k==='cloud')return cloudAction(id);
 if(locked)return;
-if(k==='go'){p=+id;window.scrollTo(0,0);render()}
+if(k==='go'){if(!modal.open){p=+id;render()}}
 if(k==='month'){let d=new Date(month+'-01T12:00');d.setMonth(d.getMonth()+Number(id));month=+id?d.getFullYear()+'-'+pad(d.getMonth()+1):today().slice(0,7);render()}
 if(k==='kind'){kind=id;render()}
-if(k==='close'){modal.close();modal.replaceChildren()}
+if(k==='close'){FinanceUI.dismiss()}
 if(['accounts','cats','fixed','goals','tx'].includes(k))edit(k,id);
 if(k==='transfer')edit('tx','',{type:'move'});
 if(k==='pay'){let f=lookup('fixed',id),[y,m]=month.split('-');edit('tx','',{...f,type:'out',fixedId:id,date:month+'-'+pad(Math.min(f.day,new Date(+y,+m,0).getDate()))})}
@@ -309,7 +320,7 @@ async function persist(next){
     throw error
   }
   if(key!==owner)return
-  modal.close();render()
+  FinanceUI.close();render()
   if(owner)sync()
 }
 function sync(manual=false){
@@ -358,7 +369,7 @@ async function activate(user){
   const guest=D
   owner=user.id;email=user.email;rev=local?.rev||0;dirty=local?.dirty||false
   D=local?.data||blank
-  modal.close();render()
+  FinanceUI.close();render()
   if(local){sync();return}
   await sync()
   if(!rev&&!dirty&&status.startsWith('Синхронизировано')){
@@ -416,7 +427,7 @@ async function cloudAction(action){
       const api=await connect()
       const {data,error}=await api.auth[register?'signUp':'signInWithPassword'](values)
       if(error){$('#authError').textContent=error.message;return}
-      if(!data.session){modal.close();report('Подтвердите почту и войдите в Finance');return}
+      if(!data.session){FinanceUI.close();report('Подтвердите почту и войдите в Finance');return}
       app.inert=true
       await activate(data.user)
     }catch{if($('#authError')&&modal.open)$('#authError').textContent='Ошибка подключения. Попробуйте ещё раз.'

@@ -1,0 +1,30 @@
+name: Finance 1.1 iPhone Safari
+on:
+  push:
+    branches: ['feature/finance-1.1']
+    paths:
+      - 'finance-ui.js'
+      - 'app.js'
+      - 'finance-ui.css'
+      - 'index.html'
+      - 'qa/iphone.*'
+      - '.github/workflows/finance-iphone.yml'
+concurrency:
+  group: finance-iphone-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26-intel
+    timeout-minutes: 11
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check Finance scripts
+        run: |
+          node --check finance-ui.js
+          node --check app.js
+      - name: Test Finance inputs and sheets in iPhone Safari
+        run: python3 qa/iphone.py
