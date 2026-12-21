@@ -1,0 +1,83 @@
+/* ATLANT Finance 1.1 */
+:root {
+  --left: env(safe-area-inset-left,0px);
+  --right: env(safe-area-inset-right,0px);
+  --home: env(safe-area-inset-bottom,0px);
+  --radius: 14px;
+  -webkit-text-size-adjust: 100%;
+}
+body { padding-inline: calc(16px + var(--left)) calc(16px + var(--right)) }
+nav {
+  left: var(--left); right: var(--right); width: auto; margin: auto;
+  transform: none; display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
+  padding: 6px 4px calc(5px + var(--home)); touch-action: pan-y;
+  transition: opacity .12s;
+}
+nav button { height: 50px; touch-action: pan-y; letter-spacing: -.025em }
+nav::before { top: 6px; height: 50px; border-radius: var(--radius); transition-duration: .23s }
+nav svg,nav .profile-icon { width: 23px; height: 23px; line-height: 23px }
+.keyboard-open nav { opacity: 0; visibility: hidden; pointer-events: none }
+button:active { opacity: .68 }
+button.primary,button.secondary,button.plus,#q { border-radius: var(--radius) }
+#q,input:not([type=radio],[type=checkbox]),select { font-size: 16px }
+.finance-open,.finance-open body { overflow: hidden; overscroll-behavior: none }
+#modal {
+  position: fixed; inset: var(--visible-top,0px) var(--right) auto var(--left);
+  width: auto; max-width: none; height: var(--visible-height,100dvh); max-height: none;
+  padding: calc(env(safe-area-inset-top) + 8px) 0 0;
+  background: transparent; box-shadow: none; border: 0; border-radius: 0;
+  margin: 0; overflow: hidden;
+}
+#modal[open] { display: flex; align-items: flex-end; justify-content: center }
+#modal::backdrop { background: #0009; -webkit-backdrop-filter: blur(5px) }
+.sheet {
+  display: flex; flex-direction: column; width: min(100%,480px);
+  max-height: 100%; min-width: 0; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 24px 24px 0 0; overflow: hidden; transition: transform .18s ease-out;
+}
+body:not(.light) .sheet { background: linear-gradient(155deg,#151515,#050505 70%) }
+.sheet.pulling { transition: none }
+.sheet-header {
+  position: relative; flex: none; padding: 13px 10px 0 18px;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.sheet-header::before {
+  content: ""; position: absolute; top: 7px; left: calc(50% - 18px);
+  width: 36px; height: 4px; border-radius: 4px; background: var(--muted);
+}
+#modal button[data-a=close] { height: 44px; border-radius: var(--radius) }
+.sheet form { display: flex; flex-direction: column; min-height: 0 }
+.sheet-fields { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 8px }
+.sheet-fields > label:first-child { margin-top: 0 }
+.sheet-fields :is(input:not([type=radio],[type=checkbox]),select) {
+  min-height: 46px; height: 46px; padding: 0 12px; margin: 4px 0 10px;
+  border-radius: var(--radius); text-overflow: ellipsis; color: var(--fg);
+  background: color-mix(in srgb,var(--fg) 5%,var(--panel));
+}
+.sheet-fields :is(input,select):focus,#q:focus { outline: none; border-color: var(--muted) }
+input[type=date] { appearance: none; -webkit-appearance: none; text-align: left }
+input::-webkit-date-and-time-value { text-align: left; line-height: 44px }
+.sheet-fields label:has(+ .sign) { float: left; width: calc(100% - 56px); margin-top: 0 }
+.sign,.actions .danger {
+  min-height: 46px; margin: 0; border: 1px solid var(--line); border-radius: var(--radius);
+}
+.sign { width: 46px; margin: 24px 0 0 10px; font-size: 21px }
+.actions {
+  flex: none; display: flex; gap: 10px; align-items: stretch;
+  padding: 10px 18px calc(10px + var(--home)); border-top: 1px solid var(--line);
+}
+.actions .danger { width: 34% }
+.actions .primary { flex: 1; min-height: 46px }
+.keyboard-open .actions { padding-block: 6px }
+@media(prefers-reduced-motion:no-preference) {
+  #modal[open] .sheet { animation: sheetIn .2s ease-out }
+  @keyframes sheetIn { from { opacity: .25; transform: translateY(36px) } }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sheet,nav,nav::before { transition: none }
+}
+@media(max-height:480px) {
+  .sheet-header { padding-top: 6px }
+  .keyboard-open .sheet-header { display: none }
+  .keyboard-open .actions { padding-block: 2px }
+}
