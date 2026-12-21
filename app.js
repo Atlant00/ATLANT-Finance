@@ -144,7 +144,11 @@ if(p===5)h+=wrap('Накопления <big>'+paint('z',money(sum(D.goals,g=>g.s
 if(p===6){let cs=D.cats.filter(c=>c.type==='out'&&c.value);h+=wrap('Потрачено в пределах категорий с лимитом <big>'+money(sum(cs,amount))+'</big>'+progress(sum(cs,amount),sum(cs,c=>c.value),false))+wrap(listCats('out',true))}
 if(p===7)h+=wrap('Ежемесячно <big>'+money(sum(D.fixed,f=>f.value))+'</big>')+D.fixed.slice().sort((a,b)=>a.day-b.day).map(f=>wrap(btn('fixed:'+f.id,'<span>'+esc(f.name)+'<small>'+f.day+' числа</small></span><b>'+money(f.value)+'</b>')+(period().some(t=>t.fixedId===f.id)?paint('g','Оплачено ✓'):btn('pay:'+f.id,'Отметить оплату')))).join('');
 if(p===8)h+=['out','in'].map(k=>wrap('<h2>'+(k==='out'?'Расходы':'Доходы')+'</h2>'+D.cats.filter(c=>c.type===k).map(c=>btn('cats:'+c.id,title(c.icon,c.name)+'<span>'+(c.value?money(c.value):'')+' <i class="dot" style="--c:'+palette[c.color]+'"></i></span>','row item')).join(''))).join('');
+// Keep the fixed transaction button outside the animated main element.
+app.parentElement.querySelector(':scope > .fab')?.remove();
 app.innerHTML=h;
+const fab=app.querySelector('.fab');
+if(fab) app.after(fab);
 nav.children[active].setAttribute('aria-current','page');
 FinanceUI.afterRender(p);
 if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactions(e.target.value)
@@ -177,7 +181,7 @@ const used=!!id&&[...D.tx,...D.fixed].some(y=>k==='accounts'?(y.acc===id||y.to==
 let h=input('name','Название',x.name,'text',k==='tx'?'':'required');
 if(k==='accounts')h+=num('value','Начальный баланс, ₽',x.value,-999999999);
 if(k==='goals')h+=num('value','Цель, ₽',x.value)+num('saved','Накоплено, ₽',x.saved,0)+input('date','Срок',x.date,'date','');
-if(k==='fixed')h+=num('value','Сумма, ₽',x.value)+input('day','Число месяца',x.day||1,'number','required min=1 max=31')+cats('out')+acc;
+if(k==='fixed')h+=num('value','Сумма, ₽',x.value)+input('day','Число месяца',x.day??'','number','required min=1 max=31')+cats('out')+acc;
 if(k==='cats'){
 h+=options('type','Тип',types,x.type)+num('value','Лимит расходов или цель доходов, ₽',x.value,0);
 for(let f of ['icon','color']) h+=(f==='icon'?'Иконка':'Цвет в статистике')+'<div class="grid">'+(f==='icon'?paths:palette).map((s,i)=>'<label><input type="radio" name="'+f+'" value="'+i+'" '+((x[f]??0)===i?'checked':'')+'>'+(f==='icon'?icon(i):'<i class="dot" style="--c:'+s+'"></i>')+'</label>').join('')+'</div>'
