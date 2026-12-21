@@ -39,27 +39,27 @@ body:not(.light) .sheet { background: #0a0a0a; border-color: #ffffff27 }
 .sheet.pulling { transition: none }
 .keyboard-open #modal { padding-block: 5px }
 .sheet-header {
-  padding: 8px 16px 12px; flex: none; touch-action: none; user-select: none;
+  padding: 7px 14px 9px; flex: none; touch-action: none; user-select: none;
   -webkit-user-select: none; outline: none;
 }
 .sheet-header::before {
-  content: ""; display: block; width: 36px; height: 5px; margin: 0 auto 12px;
+  content: ""; display: block; width: 36px; height: 5px; margin: 0 auto 8px;
   border-radius: 4px; background: currentColor; opacity: .28;
 }
 #sheetTitle { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.22; text-align: center }
-.sheet form { display: flex; flex-direction: column; min-height: 0; flex: 1 }
-.sheet-fields { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px 16px 12px }
-.sheet-fields label { font-size: 12px; color: var(--muted); line-height: 16px; margin-top: 9px }
+.sheet form { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto }
+.sheet-fields { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 9px }
+.sheet-fields label { font-size: 12px; color: var(--muted); line-height: 16px; margin-top: 7px }
 .sheet-fields > label:first-child { margin-top: 0 }
 .sheet-fields :is(input:not([type=radio],[type=checkbox]),select) {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   border-radius: var(--control-radius); text-overflow: ellipsis; color: var(--fg);
   background: var(--bg);
 }
 .sheet-fields :is(input,select):focus,#q:focus { outline: none; border-color: var(--muted) }
 input[type=date] { appearance: none; -webkit-appearance: none; text-align: left }
 input::-webkit-date-and-time-value { text-align: left; line-height: 44px }
-.balance-field { position: relative; margin-top: 9px }
+.balance-field { position: relative; margin-top: 7px }
 .balance-field label { margin: 0 }
 html:root body .balance-field input[data-quantity] { padding-right: 48px }
 .balance-field .sign {
@@ -73,9 +73,9 @@ html:root body .balance-field input[data-quantity] { padding-right: 48px }
 }
 .actions {
   flex: none; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.55fr);
-  gap: 9px; padding: 12px 16px 14px; border-top: 1px solid var(--line);
+  gap: 9px; padding: 9px 14px 10px; border-top: 1px solid var(--line);
 }
-.actions button { margin: 0; min-height: 46px; border-radius: 14px; padding: 8px; font-size: 14px }
+.actions button { margin: 0; min-height: 42px; border-radius: 14px; padding: 8px; font-size: 14px }
 .actions button[data-a=close] { width: 100%; border: 1px solid #8886; background: #8881; border-radius: 14px }
 .light .actions .primary { background: #101010; color: white }
 .keyboard-open .actions { padding-block: 6px }
@@ -93,7 +93,7 @@ html:root body .balance-field input[data-quantity] { padding-right: 48px }
 }
 
 /* Compact iPhone fields shared by Finance and Workout. */
-:root { --control-height: 40px; --control-radius: 13px }
+:root { --control-height: 36px; --control-radius: 11px }
 html:root body :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color],[type=submit],[type=button]),select,textarea) {
   box-sizing: border-box;
   width: 100%; max-width: 100%; min-width: 0;
@@ -102,10 +102,10 @@ html:root body :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidd
   font-size: 16px; line-height: 20px;
 }
 html body input[type=date]::-webkit-date-and-time-value {
-  line-height: 38px; min-height: 0; margin: 0; text-align: left;
+  line-height: 34px; min-height: 0; margin: 0; text-align: left;
 }
 html body .field textarea, html body .sheet-fields textarea {
-  padding: 9px 11px; resize: none; overflow-y: auto;
+  padding: 7px 11px; resize: none; overflow-y: auto;
 }
 
 .sheet-fields > label:not(.remove-photo), .balance-field label { display: grid; grid-template-columns: minmax(0,1fr) }
@@ -113,3 +113,9 @@ html body .field textarea, html body .sheet-fields textarea {
 .sheet-fields .grid { margin-top: 6px }
 .sheet-fields label:has(+ .grid),.sheet-fields > label:has(input[name=value]):has(~ .grid) { margin-bottom: 9px }
 .sheet-fields > label:last-child { margin-bottom: 0 }
+
+/* Keep the page visible above long editors. Only the fields scroll. */
+.sheet { width: min(94vw, 420px, 100%); max-height: min(72dvh, 100%) }
+.sheet-fields .atl-tip { margin: 0 0 8px; line-height: 16px; font-size: 12px }
+#modal .sheet-fields .atl-tip { margin: 0 0 8px }
+.sheet-fields :is(#cf,#dest):empty { display: none }
