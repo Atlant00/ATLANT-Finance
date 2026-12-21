@@ -120,9 +120,19 @@ function profileCard(){
  return wrap('<div class="row"><div class="profile-avatar">'+(photo?'<img alt="" src="'+D.avatar+'">':'◉')+'</div><div class="identity"><div class="metric">'+esc(D.profile||'Профиль')+'</div><div class="tiny">ATLANT FINANCE</div></div><button type="button" class="pill" data-a="photo">Фото</button></div>'+
  '<div class="profile-grid">'+metric('Серия',streakLabel(D.tx),'z')+metric('Цели выполнены',D.goals.filter(g=>g.saved>=g.value).length,'blue')+'</div>'+btn('profile','Редактировать профиль','secondary'))
 }
+function controlIcon(kind){
+  const paths={add:'M4 10H16M10 4V16',left:'M13 4L7 10L13 16',right:'M7 4L13 10L7 16'};
+  return `<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${kind==='add'?2.6:1.25}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[kind]}"/></svg>`;
+}
+function controlButton(action,kind,label){
+  return `<button type="button" class="atlant-control${kind==='add'?' add-entry':''}" data-a="${action}" aria-label="${label}">${controlIcon(kind)}</button>`;
+}
+function menuArrow(){
+  return '<span class="atlant-control" aria-hidden="true">'+controlIcon('right')+'</span>';
+}
 function addButton(key){
   const label={tx:'операцию',accounts:'счёт',goals:'цель',cats:'категорию',fixed:'постоянную трату'}[key];
-  return `<button type="button" class="plus add-entry${key==='tx'?' fab':''}" data-a="${key}" aria-label="Добавить ${label}"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 10h12M10 4v12"/></svg></button>`;
+  return controlButton(key,'add','Добавить '+label);
 }
 function render(){
 FinanceUI.beforeRender(p);
@@ -133,26 +143,22 @@ const nav=$('nav'), active=Math.min(p,4)
 nav.style.setProperty('--tab',active)
 nav.innerHTML=names.slice(0,5).map((n,i)=>btn('go:'+i,navIcon(i)+n,active===i?'active':'')).join('');
 let key=[null,'tx','accounts',null,null,'goals','cats','fixed','cats'][p];
-let h='<div class="row">'+(p>=5?btn('go:4','‹','plus'):'')+'<h1>'+names[p]+'</h1>'+(key?addButton(key):'')+'</div>';
+let h='<div class="row">'+(p>=5?controlButton('go:4','left','Назад в профиль'):'')+'<h1>'+names[p]+'</h1>'+(key?addButton(key):'')+'</div>';
 const context=['Главная','История операций','Мои финансы','Обзор финансов','Личный кабинет','Накопления','План расходов','Регулярные платежи','Мои финансы']
 h='<div class="eyebrow">'+context[p]+'</div>'+(p?h.replace('class="row"','class="row section-head"'):'')
 h+=pageTip()
-const arrow=(id,d)=>btn('month:'+id,'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>'+(id<0?'Предыдущий':'Следующий')+' месяц</title><path d="'+d+'"/></svg>','plus');
-if([0,1,3,6,7].includes(p))h+='<div class="row month-row">'+arrow(-1,'M15 5L8 12L15 19')+btn('month:0',monthLabel(month),'')+arrow(1,'M9 5L16 12L9 19')+'</div>';
+const arrow=id=>controlButton('month:'+id,id<0?'left':'right',id<0?'Предыдущий месяц':'Следующий месяц');
+if([0,1,3,6,7].includes(p))h+='<div class="row month-row">'+arrow(-1)+btn('month:0',monthLabel(month),'')+arrow(1)+'</div>';
 if(!p)h+=dashboard();
 if(p===1)h+='<input id="q" placeholder="Поиск операций"><div id="results">'+transactions()+'</div>';
 if(p===2)h+=wrap('Общий баланс <big>'+money(total())+'</big>')+D.accounts.map(a=>wrap(btn('accounts:'+a.id,title(2,a.name)+'<b>'+money(balance(a.id))+'</b>'))).join('')+(balance('')?wrap('Без счёта · '+money(balance(''))):'')+(D.accounts.length>=2?btn('transfer','Перевести','primary'):'');
 if(p===3)h+=stats();
-if(p===4)h+=profileCard()+cloudPanel()+wrap('<div class="card-title">Финансы</div>'+[5,6,7,8].map((i,j)=>btn('go:'+i,title([16,7,17,18][j],names[i])+' ›','row item')).join(''))+preferences();
+if(p===4)h+=profileCard()+cloudPanel()+wrap('<div class="card-title">Финансы</div>'+[5,6,7,8].map((i,j)=>btn('go:'+i,title([16,7,17,18][j],names[i])+menuArrow(),'row item')).join(''))+preferences();
 if(p===5)h+=wrap('Накопления <big>'+paint('z',money(sum(D.goals,g=>g.saved)))+'</big>')+D.goals.map(g=>wrap(btn('goals:'+g.id,'<span class="row">'+esc(g.name)+'<b>'+money(g.saved)+'</b></span>'+progress(g.saved,g.value,true)+(g.date?date(g.date):''),'block')+btn('deposit:'+g.id,'Пополнить +'))).join('');
 if(p===6){let cs=D.cats.filter(c=>c.type==='out'&&c.value);h+=wrap('Потрачено в пределах категорий с лимитом <big>'+money(sum(cs,amount))+'</big>'+progress(sum(cs,amount),sum(cs,c=>c.value),false))+wrap(listCats('out',true))}
 if(p===7)h+=wrap('Ежемесячно <big>'+money(sum(D.fixed,f=>f.value))+'</big>')+D.fixed.slice().sort((a,b)=>a.day-b.day).map(f=>wrap(btn('fixed:'+f.id,'<span>'+esc(f.name)+'<small>'+f.day+' числа</small></span><b>'+money(f.value)+'</b>')+(period().some(t=>t.fixedId===f.id)?paint('g','Оплачено ✓'):btn('pay:'+f.id,'Отметить оплату')))).join('');
 if(p===8)h+=['out','in'].map(k=>wrap('<h2>'+(k==='out'?'Расходы':'Доходы')+'</h2>'+D.cats.filter(c=>c.type===k).map(c=>btn('cats:'+c.id,title(c.icon,c.name)+'<span>'+(c.value?money(c.value):'')+' <i class="dot" style="--c:'+palette[c.color]+'"></i></span>','row item')).join(''))).join('');
-// Keep the fixed transaction button outside the animated main element.
-app.parentElement.querySelector(':scope > .fab')?.remove();
 app.innerHTML=h;
-const fab=app.querySelector('.fab');
-if(fab) app.after(fab);
 nav.children[active].setAttribute('aria-current','page');
 FinanceUI.afterRender(p);
 if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactions(e.target.value)

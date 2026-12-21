@@ -18,7 +18,7 @@ nav::before { top: 6px; height: 50px; border-radius: var(--radius); transition-d
 nav svg,nav .profile-icon { width: 23px; height: 23px; line-height: 23px }
 .keyboard-open nav { opacity: 0; visibility: hidden; pointer-events: none }
 button:active { opacity: .68 }
-button.primary,button.secondary,button.plus { border-radius: var(--radius) }
+button.primary,button.secondary { border-radius: var(--radius) }
 #q,input:not([type=radio],[type=checkbox]),select { font-size: 16px }
 .finance-open,.finance-open body { overflow: hidden; overscroll-behavior: none }
 #modal {
@@ -142,12 +142,19 @@ html body .field textarea, html body .sheet-fields textarea {
   html:root body .sheet-fields input[type=date] { padding-inline: 4px }
 }
 
-/* Keep the add glyph independent of the iOS font baseline. */
-button.plus.add-entry {
-  display: grid; place-items: center;
-  box-sizing: border-box; height: 38px; padding: 0; line-height: 1;
+/* Same geometry for header actions and month navigation. */
+.atlant-control {
+  display: grid; place-items: center; box-sizing: border-box;
+  width: 42px; height: 42px; min-width: 42px; min-height: 42px;
+  flex: 0 0 42px; padding: 0; margin: 0; line-height: 0;
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid #555; border-radius: 13px;
+  color: #dedede; background: #101010; box-shadow: 0 0 12px #fff1;
 }
-button.plus.add-entry svg {
-  display: block; width: 20px; height: 20px; margin: 0;
-  color: inherit; filter: none; pointer-events: none;
+.light .atlant-control { background: white; color: #101016; border-color: #ccc; box-shadow: none }
+.atlant-control > svg, body:not(.light) .atlant-control > svg {
+  display: block; width: 20px; height: 20px; margin: 0; padding: 0;
+  pointer-events: none; color: inherit; filter: drop-shadow(0 0 3px #fff3);
 }
+.section-head > .add-entry, .goal-link > .atlant-control { margin-left: auto }
+button.atlant-control:active { transform: scale(.96) }
