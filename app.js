@@ -32,10 +32,16 @@ let inc=sum(period().filter(x=>x.type==='in'),x=>x.value),out=sum(period().filte
 return `<section class="hero">${btn('go:2','<small>Общий баланс</small><strong>'+money(total())+'</strong>','block')}</section><div class="pair flows"><section>${title(5,'Доходы')}<big>${paint('g',money(inc))}</big></section><section>${title(6,'Расходы')}<big>${paint('r',money(out))}</big></section></div><section class="savings">${btn('go:5',title(7,'Накопления')+'<big>'+paint('z',money(sum(D.goals,x=>x.saved)))+'</big>')}</section>`+['out','in'].map((k,i)=>`<section><details open><summary>${i?'Доходы':'Расходы'} по категориям</summary>${listCats(k)}${btn(i?'go:8':'go:6','<small>'+(i?'Настроить категории':'Открыть бюджет')+' ↗</small>')}</details></section>`).join('')}
 function transactions(q=''){
 let last='',s='';
-for(let x of period().sort((a,b)=>b.date.localeCompare(a.date))){
+const items=period(),spent=new Map();
+for(const x of items)if(x.type==='out')spent.set(x.date,(spent.get(x.date)||0)+x.value);
+for(let x of items.sort((a,b)=>b.date.localeCompare(a.date))){
 let a=account(x.acc)?.name||'',m=x.type==='move',n=x.name||cat(x.cat)?.name||'Перевод';
 if(![n,a,cat(x.cat)?.name,account(x.to)?.name].join(' ').toLowerCase().includes(q.toLowerCase()))continue;
-if(last!==x.date)s+=(last?'</section>':'')+'<section><small>'+date(last=x.date)+'</small>';
+if(last!==x.date){
+last=x.date;
+const total=spent.get(last)||0;
+s+=(s?'</section>':'')+'<section><small class="row"><span>'+date(last)+'</span><b aria-label="Расходы за день '+money(total)+'">'+(total?paint('r','−'+money(total)):money(0))+'</b></small>';
+}
 s+=btn('tx:'+x.id,`<span class="flex">${icon(cat(x.cat)?.icon??1)}<span>${esc(n)}${a?'<small>'+esc(a+(m?' → '+account(x.to).name:''))+'</small>':''}</span></span><b class="amount">${m?money(x.value):paint(x.type==='in'?'g':'r',(x.type==='in'?'+':'−')+money(x.value))}</b>`,'row item')}
 return s?s+'</section>':empty('Нет операций')}
 function stats(){
