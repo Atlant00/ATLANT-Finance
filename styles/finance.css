@@ -53,3 +53,18 @@ select[data-filter=currency]{background-position:right 6px center;padding-right:
 .soft svg{width:16px;height:16px}
 dialog.editor input[type=date]{text-align:left}
 dialog.editor input[type=date]::-webkit-date-and-time-value{text-align:left}
+
+:root{--glide:cubic-bezier(.18,.8,.24,1)}
+#view{overflow-anchor:none}
+nav:before{transition:transform .27s cubic-bezier(.2,.88,.26,1.08)}
+nav.scrub:before{transition:none}
+nav button,.entry,.soft,.round,.primary{transition:transform .22s var(--glide),opacity .14s}
+nav button:active,.round:active,.soft:active,.primary:active{transform:scale(.95);transition-duration:55ms}
+.entry:active{transform:scale(.986);opacity:.82;transition-duration:55ms}
+dialog:not(.auth)::backdrop{background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+@media(prefers-reduced-motion:no-preference){
+ :root:not(.lite) dialog[open] form{animation:float-in .2s var(--glide)}
+ :root:not(.lite) .editor-page:not([hidden]){animation:soft-in .18s var(--glide)}
+}
+@keyframes float-in{from{transform:translate3d(0,6px,0) scale(.99);opacity:.76}}
+@keyframes soft-in{from{opacity:.68}}

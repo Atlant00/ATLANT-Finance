@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [atlant-centered-editor-v1, finance-1.0, main]
+    branches: [crm-motion-1-0-5, atlant-centered-editor-v1, finance-1.0, main]
 permissions:
   contents: read
 jobs:

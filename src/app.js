@@ -19,7 +19,10 @@ function status(s){
  u.status=s
  if($('#status'))$('#status').textContent=s
 }
+const prepared=new Map(),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let transition,lastTab=-1,previousAvatar
 function index(){
+ prepared.clear()
  d=state.data;l=ledger(d)
  u.names=new Map([['','Без счёта'],...[...d.cats,...d.accounts].map(x=>[x.id,x.name])])
  u.openings=new Map(d.accounts.map(x=>[x.id,x.value]))
@@ -30,16 +33,36 @@ function render(){
  document.documentElement.classList.toggle('lite',u.lite)
  $('#heading').textContent=tabs[u.tab]
  $('#date').textContent=new Date().toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'long'}).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
- $('#account').innerHTML=avatar(d.avatar||u.shared.avatar)
+ const image=d.avatar||u.shared.avatar||''
+ if(image!==previousAvatar){$('#account').innerHTML=avatar(image);previousAvatar=image}
+ if(lastTab!==u.tab){
+ lastTab=u.tab
  $('#action').innerHTML=u.tab===4?'':btn(u.tab===2?'accounts':'tx',icon(5)+'<span class="sr">Добавить</span>','','round')
  nav.style.setProperty('--pos',u.tab)
  ;[...nav.children].forEach((el,i)=>el.setAttribute('aria-current',i===u.tab?'page':'false'))
- root.innerHTML=view(d,l,u)
+ }
+ // Keep one dashboard per tab, invalidated on every ledger change.
+ if([0,2,3].includes(u.tab)){
+   const key=[day(),u.month,u.currency].join('/')
+   let entry=prepared.get(u.tab)
+   if(!entry||entry.key!==key){
+     const template=document.createElement('template')
+     template.innerHTML=view(d,l,u)
+     entry={key,nodes:[...template.content.childNodes]}
+     prepared.set(u.tab,entry)
+   }
+   if(root.firstChild!==entry.nodes[0])root.replaceChildren(...entry.nodes)
+ }else root.innerHTML=view(d,l,u)
 }
 function go(n){
  if(!state||dialog.open)return
+ const direction=Math.sign(+n-u.tab)
+ transition?.cancel()
  u.tab=+n;render();window.scrollTo(0,0)
- if(!u.lite&&!matchMedia('(prefers-reduced-motion: reduce)').matches)root.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})
+ if(direction&&!u.lite&&!reduceMotion.matches)transition=root.animate([
+   {opacity:.72,transform:'translate3d('+direction*12+'px,0,0)'},
+   {opacity:1,transform:'translate3d(0,0,0)'}
+ ],{duration:205,easing:'cubic-bezier(.18,.8,.24,1)'})
 }
 function save(data,reason='',base=d){
  return serial(async()=>{
