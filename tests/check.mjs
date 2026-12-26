@@ -103,7 +103,7 @@ try{
        }
      }
      await page.locator('nav button').first().tap()
-     assert.match(await page.innerText('[data-act=now]'),/^[А-ЯЁ]/)
+     assert.match(await page.innerText('[data-act=now]'),/^[А-ЯЁ][а-яё]+ \d{4}$/)
      await page.locator('#action button').tap()
      assert.ok(await page.locator('dialog select[name=type]').isVisible())
      await page.locator('dialog .next').tap()

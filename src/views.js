@@ -25,7 +25,7 @@ const pane=h=>'<section class="pane">'+h+'</section>'
 const empty=t=>'<p class="void">'+t+'</p>'
 const row=(a,id,t,n,sub='',tail='')=>btn(a,'<span>'+t+'<small>'+sub+'</small></span><b>'+glyph(n)+'<small>'+tail+'</small></b>',id,'entry')
 const progress=(v,max)=>'<progress max="'+Math.max(1,max)+'" value="'+Math.min(v,max)+'"></progress>'
-const label=m=>new Date(m+'-01T12:00').toLocaleDateString('ru',{month:'long',year:'numeric'}).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
+const label=m=>new Date(m+'-01T12:00').toLocaleDateString('ru',{month:'long'}).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))+' '+m.slice(0,4)
 export function listing(d,l,u,home=false){
  let list=l.history
  if(!home){
