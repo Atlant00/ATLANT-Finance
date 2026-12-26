@@ -124,7 +124,7 @@ function profileCard(){
  const photo=typeof D.avatar==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(D.avatar)
  const metric=(name,value,c)=>'<div><div class="tiny">'+name+'</div><strong>'+paint(c,value)+'</strong></div>'
  return wrap('<div class="row"><div class="profile-avatar">'+(photo?'<img alt="" src="'+D.avatar+'">':'◉')+'</div><div class="identity"><div class="metric">'+esc(D.profile||'Профиль')+'</div><div class="tiny">ATLANT FINANCE</div></div><button type="button" class="pill" data-a="photo">Фото</button></div>'+
- '<div class="profile-grid">'+metric('Серия',streakLabel(D.tx),'z')+metric('Цели выполнены',D.goals.filter(g=>g.saved>=g.value).length,'blue')+'</div>'+btn('profile','Редактировать профиль','secondary'))
+ '<div class="profile-grid">'+metric('Серия ATLANT','<atlant-streak></atlant-streak>','z')+metric('Цели выполнены',D.goals.filter(g=>g.saved>=g.value).length,'blue')+'</div>'+btn('profile','Редактировать профиль','secondary'))
 }
 function controlIcon(kind){
   const paths={add:'M4 10H16M10 4V16',left:'M13 4L7 10L13 16',right:'M7 4L13 10L7 16'};
