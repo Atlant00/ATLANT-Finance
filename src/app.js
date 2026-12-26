@@ -20,7 +20,15 @@ function status(s){
  if($('#status'))$('#status').textContent=s
 }
 const prepared=new Map(),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
-let transition,lastTab=-1,previousAvatar
+const dateFormat=new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',weekday:'long'})
+const offsets=[]
+let transition,lastTab=-1,previousAvatar,lastDay
+function panelKey(){
+ const parts=[day(),u.month,u.currency]
+ if(u.tab===1)parts.push(u.query,u.order,u.acc,u.cat,u.kind,u.archive,u.limit,u.monthOnly)
+ if(u.tab===4)parts.push(u.lite,u.email,u.number,u.shared.display_name,u.status)
+ return JSON.stringify(parts)
+}
 function index(){
  prepared.clear()
  d=state.data;l=ledger(d)
@@ -31,19 +39,22 @@ function index(){
 }
 function render(){
  document.documentElement.classList.toggle('lite',u.lite)
- $('#heading').textContent=tabs[u.tab]
- $('#date').textContent=new Date().toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'long'}).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
+ if(lastDay!==day()){
+   lastDay=day()
+   $('#date').textContent=dateFormat.format(new Date()).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
+ }
  const image=d.avatar||u.shared.avatar||''
  if(image!==previousAvatar){$('#account').innerHTML=avatar(image);previousAvatar=image}
  if(lastTab!==u.tab){
+ $('#heading').textContent=tabs[u.tab]
  lastTab=u.tab
  $('#action').innerHTML=u.tab===4?'':btn(u.tab===2?'accounts':'tx',icon(5)+'<span class="sr">Добавить</span>','','round')
  nav.style.setProperty('--pos',u.tab)
- ;[...nav.children].forEach((el,i)=>el.setAttribute('aria-current',i===u.tab?'page':'false'))
+ ;[...nav.querySelectorAll('button')].forEach((el,i)=>el.setAttribute('aria-current',i===u.tab?'page':'false'))
  }
  // Keep one dashboard per tab, invalidated on every ledger change.
- if([0,2,3].includes(u.tab)){
-   const key=[day(),u.month,u.currency].join('/')
+ if(u.tab!==4){
+   const key=panelKey()
    let entry=prepared.get(u.tab)
    if(!entry||entry.key!==key){
      const template=document.createElement('template')
@@ -54,15 +65,19 @@ function render(){
    if(root.firstChild!==entry.nodes[0])root.replaceChildren(...entry.nodes)
  }else root.innerHTML=view(d,l,u)
 }
-function go(n){
+function go(n,shortcut=false){
  if(!state||dialog.open)return
  const direction=Math.sign(+n-u.tab)
+ const current=window.scrollY
+ offsets[u.tab]=current
  transition?.cancel()
- u.tab=+n;render();window.scrollTo(0,0)
+ u.tab=+n;render()
+ const target=direction&&!shortcut?offsets[u.tab]||0:0
+ if(current!==target)window.scrollTo({top:target,behavior:!direction&&!reduceMotion.matches&&!u.lite?'smooth':'instant'})
  if(direction&&!u.lite&&!reduceMotion.matches)transition=root.animate([
-   {opacity:.72,transform:'translate3d('+direction*12+'px,0,0)'},
+   {opacity:.88,transform:'translate3d('+direction*8+'px,0,0)'},
    {opacity:1,transform:'translate3d(0,0,0)'}
- ],{duration:205,easing:'cubic-bezier(.18,.8,.24,1)'})
+ ],{duration:178,easing:'cubic-bezier(.18,.8,.24,1)'})
 }
 function save(data,reason='',base=d){
  return serial(async()=>{
@@ -133,7 +148,7 @@ async function act(a,key){
  }
  if(a==='all'||a==='details'){
    Object.assign(u,defaults,{monthOnly:a==='details',cat:key,kind:key?'out':''})
-   return go(1)
+   return go(1,true)
  }
  if(a==='prev'||a==='next'||a==='now')u.month=a==='now'?day().slice(0,7):shift(u.month,a==='prev'?-1:1)
  else if(a==='archive'||a==='monthOnly')u[a]=!u[a]
@@ -170,14 +185,31 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
  if(b&&state&&!b.closest('dialog')&&!dialog.open)act(b.dataset.act,b.dataset.id||'').catch(e=>toast(e.message))
 })
+const charts=new WeakMap()
+function setPoint(el){
+ let graph=charts.get(el)
+ if(!graph){
+   const plot=el.closest('.plot')
+   graph={points:plot.querySelectorAll('circle[data-tip]'),out:plot.querySelector('output'),index:+el.max-1}
+   charts.set(el,graph)
+ }
+ const i=+el.value-1
+ if(graph.index===i)return
+ graph.points[graph.index].setAttribute('opacity','0')
+ graph.points[i].setAttribute('opacity','1')
+ graph.out.textContent=graph.points[i].dataset.tip
+ graph.index=i
+}
 root.oninput=e=>{
  const el=e.target
  if(el.id==='query'){
-   u.query=el.value;u.limit=40;$('#list').innerHTML=listing(d,l,u)
+   u.query=el.value;u.limit=40
+   const list=$('#list'),html=listing(d,l,u),entry=prepared.get(1)
+   if(entry.lastHTML!==html)list.innerHTML=html
+   entry.lastHTML=html
+   entry.key=panelKey()
  }else if(el.type==='range'){
-   const circles=root.querySelectorAll('circle[data-tip]')
-   circles.forEach((v,i)=>v.setAttribute('opacity',i===+el.value-1?'1':'0'))
-   root.querySelector('output').textContent=circles[+el.value-1].dataset.tip
+   setPoint(el)
  }
 }
 root.onchange=e=>{const k=e.target.dataset.filter;if(k){u[k]=e.target.value;u.limit=40;render()}}

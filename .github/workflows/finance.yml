@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [crm-motion-1-0-5, atlant-centered-editor-v1, finance-1.0, main]
+    branches: [atlant-motion-continuous, crm-motion-1-0-5, atlant-centered-editor-v1, finance-1.0, main]
 permissions:
   contents: read
 jobs:
@@ -15,3 +15,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
       - run: node tests/check.mjs
+
+      - uses: actions/checkout@v6
+        if: github.ref_name == 'atlant-motion-continuous'
+        with:
+          ref: 594aa8fb2b1aacf6adba71be11dbf592076a940b
+          path: previous
+          persist-credentials: false
+      - name: Continuous gestures and frame intervals
+        if: github.ref_name == 'atlant-motion-continuous'
+        run: node tests/continuous.mjs finance

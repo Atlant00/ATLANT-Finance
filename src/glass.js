@@ -40,14 +40,21 @@ export function stepFields(form){
   controls.append(save);form.append(controls)
   const last=pages.length-1
   let current=0
+  panels.forEach((panel,i)=>panel.hidden=i!==0)
   function show(i){
+    if(!panels[i])return
+    const previous=current
     current=i
-    panels.forEach((panel,j)=>panel.hidden=i!==j)
+    if(previous!==i){
+      panels[previous].hidden=true
+      panels[i].hidden=false
+      panels[i].classList.toggle('returning',i<previous)
+    }
     back.hidden=i===0
     meter.textContent=last?(i+1)+' / '+pages.length:''
     next.hidden=i===last
     save.hidden=i!==last
-    body.scrollTop=0
+    if(previous!==i)body.scrollTop=0
     form.dispatchEvent(new Event('fieldchange'))
   }
   function advance(){
@@ -103,47 +110,63 @@ export function fitSheet(dialog){
   })
   return fit
 }
+// Keep movement on a single composited layer. Pointer events can arrive faster than paint.
 export function liquidDock(nav,choose){
-  let drag=null,suppress=false,release;
-  const tabs=[...nav.querySelectorAll('button')];
-  function move(e){
-    if(!drag||drag.id!==e.pointerId)return;
-    const pos =Math.max(0,Math.min(tabs.length-1,(e.clientX-drag.left)/drag.step-.5));
-    const dx=e.clientX-drag.x,delta=e.clientX-drag.prev;
-    if(Math.abs(dx)>5)drag.moved=true;
-    drag.prev=e.clientX;
-    drag.slot=Math.round(pos);
-    if(!drag.moved)return;
-    if(!nav.hasPointerCapture(e.pointerId))nav.setPointerCapture(e.pointerId);
-    nav.classList.add('scrub');
-    nav.style.setProperty('--drag',pos);
-    nav.style.setProperty('--stretch',1+Math.min(.2,Math.abs(delta)/90));
-    nav.style.setProperty('--tilt',Math.max(-6,Math.min(6,delta/2))+'deg');
-    nav.style.setProperty('--shine',((pos+.5)/tabs.length*100)+'%');
-    if(drag.highlight!==drag.slot){
-      drag.highlight=drag.slot;
-      tabs.forEach((tab,i)=>tab.classList.toggle('hovered',i===drag.slot));
+  const tabs=[...nav.querySelectorAll('button')]
+  const lens=document.createElement('span')
+  lens.className='dock-lens'
+  lens.setAttribute('aria-hidden','true')
+  nav.append(lens)
+  let drag=null,frame=0,suppress=false,release
+  function paint(){
+    frame=0
+    if(!drag?.moved)return
+    const {pos,slot}=drag
+    lens.style.transform='translate3d('+pos*100+'%,0,0) scale(1.055,1.065)'
+    if(drag.highlight!==slot){
+      tabs[drag.highlight]?.classList.remove('hovered')
+      tabs[slot].classList.add('hovered')
+      drag.highlight=slot
     }
   }
-  function end(e){
-    if(!drag||drag.id!==e.pointerId)return;
-    const done=drag;drag=null;
-    nav.classList.remove('pressed','scrub');
-    tabs.forEach(t=>t.classList.remove('hovered'));
-    for(const prop of ['--drag','--tilt','--stretch','--shine'])nav.style.removeProperty(prop);
-    if(done.moved){
-      suppress=true;clearTimeout(release);release=setTimeout(()=>suppress=false,350);
-      if(e.type==='pointerup')choose(done.slot);
-    }
+  function track(x){
+    drag.pos=Math.max(0,Math.min(tabs.length-1,(x-drag.left)/drag.step-.5))
+    drag.slot=Math.round(drag.pos)
   }
   nav.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||drag)return;
-    suppress=false;
-    const box=nav.getBoundingClientRect();
-    drag={id:e.pointerId,x:e.clientX,prev:e.clientX,left:box.left+7,step:(box.width-14)/tabs.length,moved:false};
-    nav.classList.add('pressed');
-  });
-  nav.addEventListener('pointermove',move);
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])nav.addEventListener(name,end);
-  nav.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();e.stopPropagation();suppress=false}},true);
+    if(!e.isPrimary||e.button!==0||drag)return
+    suppress=false
+    const box=nav.getBoundingClientRect()
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:box.left+7,step:(box.width-14)/tabs.length}
+    nav.classList.add('pressed')
+  },{passive:true})
+  nav.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return
+    if(!drag.moved){
+      const dx=Math.abs(e.clientX-drag.x)
+      if(dx<5||dx<Math.abs(e.clientY-drag.y))return
+      drag.moved=true
+      nav.setPointerCapture(e.pointerId)
+      nav.classList.add('scrub')
+    }
+    track(e.clientX)
+    if(!frame)frame=requestAnimationFrame(paint)
+  },{passive:true})
+  function end(e){
+    if(drag?.id!==e.pointerId)return
+    if(frame)cancelAnimationFrame(frame)
+    frame=0
+    if(e.type==='pointerup')track(e.clientX)
+    const done=drag
+    drag=null
+    nav.classList.remove('pressed','scrub')
+    tabs[done.highlight]?.classList.remove('hovered')
+    lens.style.removeProperty('transform')
+    if(done.moved){
+      suppress=true;clearTimeout(release);release=setTimeout(()=>suppress=false,350)
+      if(e.type==='pointerup')choose(done.slot)
+    }
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])nav.addEventListener(name,end)
+  nav.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();e.stopPropagation();suppress=false}},true)
 }

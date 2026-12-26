@@ -94,7 +94,7 @@ h2{font-size:20px;line-height:1.2}
 .hint{padding:11px 6px}
 .version{text-align:center;color:#969696;letter-spacing:.12em;font-size:11px;margin:26px}
 nav{display:grid;grid-template-columns:repeat(4,1fr);width:min(calc(100% - 28px),470px);left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));position:fixed;z-index:3;padding:6px;border-radius:42px;border:1px solid #ffffff38;background:#191919dd;box-shadow:var(--rim),0 10px 32px #000a,0 0 0 5px #0001;backdrop-filter:blur(24px) saturate(120%);-webkit-backdrop-filter:blur(24px) saturate(120%)}
-nav:before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc(25% - 3px);border-radius:34px;transform:translateX(calc(var(--pos,0) * 100%));background:linear-gradient(#ffffff30,#ffffff14);box-shadow:inset 0 1px 1px #ffffff5e,inset 0 0 0 1px #ffffff14,0 3px 9px #0003;transition:transform .39s cubic-bezier(.22,.85,.27,1.08)}
+nav .dock-lens{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc(25% - 3px);border-radius:34px;transform:translateX(calc(var(--pos,0) * 100%));background:linear-gradient(#ffffff30,#ffffff14);box-shadow:inset 0 1px 1px #ffffff5e,inset 0 0 0 1px #ffffff14,0 3px 9px #0003;transition:transform .39s cubic-bezier(.22,.85,.27,1.08)}
 nav button{position:relative;flex-direction:column;gap:4px;height:55px;letter-spacing:-.01em;font-size:11px;font-weight:530;color:#acacac}
 nav [aria-current=page]{color:#fff;text-shadow:0 0 12px #fffa}
 dialog{position:fixed;margin:auto auto 0;background:#111111;color:var(--ink);border:1px solid #ffffff29;border-radius:30px 30px 0 0;width:min(100%,520px);max-width:100%;padding:0 20px calc(22px + env(safe-area-inset-bottom));max-height:91vh;max-height:91dvh;overscroll-behavior:contain}

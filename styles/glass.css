@@ -34,16 +34,15 @@ atlant-streak svg{width:18px;height:20px;flex:none;filter:drop-shadow(0 0 5px #f
 .history .line:nth-child(n+4){animation:field-in .34s cubic-bezier(.16,.88,.34,1)}
 /* A sliding highlight follows the finger before committing a tab. */
 nav{background:linear-gradient(172deg,#ffffff0e,transparent 60%),#060606dd;box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -1px 0 #ffffff10,0 10px 24px #0009,0 0 24px #ffffff08;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-nav:before{
-  --x:var(--drag,var(--pos,0));
-  transform:translate3d(calc(var(--x)*100%),0,0) scaleX(var(--stretch,1)) rotate(var(--tilt,0deg));
-  background:radial-gradient(ellipse at var(--shine,21%) -12%,#ffffff62,transparent 55%),linear-gradient(151deg,#ffffff20,#ffffff05 56%,#ffffff27);
+nav .dock-lens{
+  transform:translate3d(calc(var(--pos,0)*100%),0,0);
+  background:radial-gradient(ellipse at 24% -12%,#ffffff62,transparent 55%),linear-gradient(151deg,#ffffff20,#ffffff05 56%,#ffffff27);
   box-shadow:inset 0 1px 0 #ffffff91,inset 0 -1px 0 #ffffff40,inset 0 0 0 1px #ffffff20,inset 1px 0 8px #fff2,0 0 15px #fff1,0 4px 8px #0005;
   transition:transform .28s cubic-bezier(.24,1.22,.37,1),box-shadow .16s;
   will-change:transform;
 }
-nav.pressed:before{box-shadow:inset 0 1px 0 white,inset 0 0 0 1px #ffffff52,inset 0 -2px 6px #ffffff40,0 0 19px #ffffff29}
-nav.scrub:before{transition:none;transform:translate3d(calc(var(--x)*100%),0,0) scale(var(--stretch,1),1.11) rotate(var(--tilt,0deg))}
+nav.pressed .dock-lens{box-shadow:inset 0 1px 0 white,inset 0 0 0 1px #ffffff52,inset 0 -2px 6px #ffffff40,0 0 19px #ffffff29}
+nav.scrub .dock-lens{transition:none}
 nav.scrub button{color:#bbb;text-shadow:none}
 nav button svg{transition:transform .19s cubic-bezier(.12,1.35,.35,1)}
 nav:not(.scrub) [aria-current=page] svg,nav.scrub .hovered svg{filter:drop-shadow(0 0 6px #ffffff99)}

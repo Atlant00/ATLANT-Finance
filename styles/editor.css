@@ -35,3 +35,25 @@ dialog.editor .body{min-height:0;overflow:auto;overscroll-behavior:contain;scrol
 .editor [role=alert]{padding:4px 0;font-size:13px}
 @media(max-height:460px){dialog.editor{--gap:8px;padding-bottom:8px}.editor-page{gap:7px}}
 @media(prefers-reduced-motion:reduce){dialog:not(.auth)[open],.editor-page:not([hidden]){animation:none}}
+
+/* No continuously changing backdrop underneath fixed surfaces. */
+.ambient{animation:none;inset:0;background:radial-gradient(ellipse at 75% 12%,#ffffff12,transparent 42%),radial-gradient(ellipse at 3% 55%,#ffffff09,transparent 41%)}
+nav{isolation:isolate;backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(165deg,#ffffff12,transparent 65%),#080808f5}
+nav .dock-lens{pointer-events:none;z-index:-1;transition:transform .23s cubic-bezier(.2,.82,.22,1.04)}
+nav.scrub .dock-lens{transition:none}
+nav button{touch-action:pan-y}
+nav.scrub button svg{transition:none}
+nav:not(.scrub) [aria-current=page] svg{animation:none;transform:translateY(-1px) scale(1.055)}
+nav:not(.scrub) [aria-current=page] svg,nav.scrub .hovered svg{filter:none;stroke-width:1.9}
+.meter,dialog:not(.auth),dialog:not(.auth)::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+dialog:not(.auth)::backdrop{background:#000b}
+dialog:not(.auth){background:linear-gradient(140deg,#ffffff13,transparent 46%,#ffffff05),#0a0a0afa}
+dialog.editor .editor-page{--offset:8px}
+dialog.editor .editor-page.returning{--offset:-8px}
+@media(prefers-reduced-motion:no-preference){
+  :root:not(.lite) dialog.editor .editor-page:not([hidden]){animation:swap-field .16s cubic-bezier(.18,.75,.22,1)}
+  :root:not(.lite) dialog:not(.auth)[open] form{animation:show-form .17s cubic-bezier(.16,.76,.25,1)}
+}
+@keyframes swap-field{from{opacity:.68;transform:translate3d(var(--offset),0,0)}}
+@keyframes show-form{from{opacity:.75;transform:translate3d(0,4px,0)}}
+@media(prefers-reduced-motion:reduce){nav .dock-lens{transition:none!important}}
