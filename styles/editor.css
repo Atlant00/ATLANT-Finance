@@ -14,7 +14,8 @@ dialog.editor{height:362px;overflow:hidden;padding:0 16px 14px}
 dialog.editor.keyboard{--gap:9px}
 dialog.editor form{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
 dialog.editor header{position:static;background:none;box-shadow:none;padding:12px 0 5px;margin:0}
-dialog.editor .body{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:5px;padding:3px;gap:9px}
+dialog.editor .body{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:5px;padding:3px 0;gap:9px}
+.editor .page-fields{flex:none;width:100%}
 .editor-page{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .editor-page:not([hidden]){animation:atl-fade .13s ease-out}
 .editor-page label{margin:0;min-width:0}
