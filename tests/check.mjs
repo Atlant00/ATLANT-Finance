@@ -7,6 +7,9 @@ import {strict as assert} from 'node:assert'
 function run(){
 const assert=(ok,t)=>{if(!ok)throw Error(t)}
 function rejects(f){let ok=false;try{f()}catch{ok=true}assert(ok,'expected rejection')}
+assert(views.money(1000000000,'RUB').startsWith('10,000,000 '),'whole millions')
+assert(views.money(1000000005,'RUB').startsWith('10,000,000.05 '),'zero padded cents')
+assert(views.money(-1000000050,'USD').startsWith('-10,000,000.50 '),'negative fractional')
 const {blank,cents,decimal,due,validate,ledger,flow}=model
 const book=blank()
 book.version=1
@@ -99,14 +102,31 @@ try{
          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
        }
      }
+     await page.locator('nav button').first().tap()
+     assert.match(await page.innerText('[data-act=now]'),/^[А-ЯЁ]/)
+     await page.locator('#action button').tap()
+     assert.ok(await page.locator('dialog select[name=type]').isVisible())
+     await page.locator('dialog .next').tap()
+     assert.ok(await page.locator('dialog select[name=cat]').isVisible())
+     await page.locator('dialog .next').tap()
+     assert.ok(await page.locator('dialog input[name=value]').isVisible())
+     await page.locator('dialog [data-act=close]').tap()
      await page.locator('nav button').nth(2).tap()
      await page.locator('#action button').tap()
+     const sheet=page.locator('dialog')
+     const before=await sheet.boundingBox()
+     assert.ok(Math.abs(before.y+before.height/2-page.viewportSize().height/2)<2)
+     assert.equal(await sheet.locator('select[name=currency]').isVisible(),true)
+     assert.equal(await sheet.locator('input[name=name]').isVisible(),false)
+     await sheet.locator('.next').tap()
      await page.fill('input[name=name]','Тест')
+     const after=await sheet.boundingBox()
+     assert.ok(Math.abs(before.y-after.y)<1&&after.height===before.height)
      await page.fill('input[name=value]','100,50')
      await page.locator('form .primary').click()
      await page.waitForSelector('dialog',{state:'hidden'})
      await page.locator('nav button').first().tap()
-     assert.match(await page.innerText('.sum'),/100,50/)
+     assert.match(await page.innerText('.sum'),/100\.50/)
      await page.locator('nav button').last().tap()
      page.on('dialog',d=>d.accept())
      await page.evaluate(()=>document.querySelector('#toast').textContent='')
@@ -114,7 +134,7 @@ try{
      await page.waitForSelector('[data-act=undo]')
      await page.waitForFunction(()=>document.querySelector('#toast').textContent!=='',null,{timeout:5000})
      await page.locator('nav button').first().tap()
-     await page.waitForFunction(()=>document.querySelector('.sum')?.textContent.includes('123,45'))
+     await page.waitForFunction(()=>document.querySelector('.sum')?.textContent.includes('123.45'))
      const checkMigration=await page.evaluate(async legacy=>{
        const request=r=>new Promise((resolve,reject)=>{
          r.onsuccess=()=>resolve(r.result)
@@ -149,7 +169,7 @@ try{
      if(engine===chromium)await page.context().setOffline(true)
      await page.reload()
      await page.waitForSelector('.sum')
-     assert.match(await page.innerText('.sum'),/123,45/)
+     assert.match(await page.innerText('.sum'),/123\.45/)
      const ms=await page.evaluate(()=>{
        const samples=[]
        for(let i=0;i<100;i++){

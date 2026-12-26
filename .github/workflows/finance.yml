@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [finance-1.0, main]
+    branches: [atlant-centered-editor-v1, finance-1.0, main]
 permissions:
   contents: read
 jobs:

@@ -5,21 +5,27 @@ paths.push('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0','M4 12h16M12
 export const icon=i=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'
 export const tabs=['Главная','Транзакции','Счета','Статистика','Профиль']
 export const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
-export const btn=(act,t,id='',cls='soft')=>'<button type="button" class="'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'">'+t+'</button>'
+const symbolsUI={'‹':['Предыдущий месяц','M15 5l-7 7 7 7'],'›':['Далее','M9 5l7 7-7 7'],'×':['Закрыть','M6 6l12 12M18 6L6 18'],'↻':['Синхронизация','M20 5v6h-6M20 11a8 8 0 1 0-2 7'],'↑':['Импорт','M12 16V4m-6 6 6-6 6 6M4 16v4h16v-4'],'↓':['Экспорт','M12 4v12m-6-6 6 6 6-6M4 16v4h16v-4']}
+const glyph=(s,a='')=>{
+ if(!Object.hasOwn(symbolsUI,s))return s
+ const [title,path]=symbolsUI[s]
+ return '<svg class="glyph" role="img" aria-label="'+(a==='next'?'Следующий месяц':title)+'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+}
+export const btn=(act,t,id='',cls='soft')=>'<button type="button" class="'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'">'+glyph(t,act)+'</button>'
 export const options=(pairs,v)=>pairs.map(([key,t])=>'<option value="'+esc(key)+'" '+(key===v?'selected':'')+'>'+esc(t)+'</option>').join('')
 export const types=[['out','Расход'],['in','Доход'],['move','Перевод']]
 export const avatar=s=>'<span class="avatar">'+(photo(s)?'<img alt="" src="'+s+'">':icon(4))+'</span>'
 const symbols={RUB:'₽',EUR:'€',USD:'$',AMD:'֏'}
 export function money(n,c){
  const [a,b]=decimal(n).split('.')
- return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(b==='00'?'':','+b)+' '+(symbols[c]||c)
+ return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b==='00'?'':'.'+b)+' '+(symbols[c]||c)
 }
 const title=(t,action='')=>'<div class="section"><h2>'+t+'</h2>'+action+'</div>'
 const pane=h=>'<section class="pane">'+h+'</section>'
 const empty=t=>'<p class="void">'+t+'</p>'
-const row=(a,id,t,n,sub='',tail='')=>btn(a,'<span>'+t+'<small>'+sub+'</small></span><b>'+n+'<small>'+tail+'</small></b>',id,'entry')
+const row=(a,id,t,n,sub='',tail='')=>btn(a,'<span>'+t+'<small>'+sub+'</small></span><b>'+glyph(n)+'<small>'+tail+'</small></b>',id,'entry')
 const progress=(v,max)=>'<progress max="'+Math.max(1,max)+'" value="'+Math.min(v,max)+'"></progress>'
-const label=m=>new Date(m+'-01T12:00').toLocaleDateString('ru',{month:'long',year:'numeric'})
+const label=m=>new Date(m+'-01T12:00').toLocaleDateString('ru',{month:'long',year:'numeric'}).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
 export function listing(d,l,u,home=false){
  let list=l.history
  if(!home){
@@ -33,7 +39,7 @@ export function listing(d,l,u,home=false){
    const date=last===x.date?'':'<small class="stamp">'+x.date.split('-').reverse().join('.')+'</small>'
    last=x.date
    const move=x.type==='move',cat=move?'Перевод':u.names.get(x.cat)
-   return date+row('tx',x.id,esc(x.name||cat),(move?'⇄ ':x.type==='in'?'+':'−')+money(x.value,l.cur.get(x.acc)),esc(u.names.get(x.acc))+(move?' → '+esc(u.names.get(x.to)):' · '+esc(cat)))
+   return date+row('tx',x.id,esc(x.name||cat),(move?icon(1)+' ':x.type==='in'?'+':'−')+money(x.value,l.cur.get(x.acc)),esc(u.names.get(x.acc))+(move?' '+glyph('›')+' '+esc(u.names.get(x.to)):' · '+esc(cat)))
  }).join('')||empty(home?'Добавьте первую операцию':'Нет подходящих записей'))+(list.length>count?btn(home?'all':'more','Показать ещё','','wide soft'):'')
 }
 function graph(rows,m,c,total){
@@ -69,21 +75,21 @@ export function view(d,l,u){
    }).join('')
    return title('Регулярные',btn('fixed','Создать'))+pane('<small>Расходы '+cash(paid)+' из '+cash(plan)+' · Доходы '+cash(received)+'</small>'+(items||empty('Ежемесячные операции появятся здесь')))
  }
- if(t===0)return month+pane('<small>Общий баланс · '+c+'</small><strong class="sum">'+cash(total)+'</strong>'+pair('Сегодня',now)+pair(label(m),period)+row('tab',2,'Накопления',cash(saved),'По целям · учтены отдельно'))+chart()+title('Последние операции',btn('tx','+ Операция'))+pane(listing(d,l,u,true))+goalList()
+ if(t===0)return month+pane('<small>Общий баланс · '+c+'</small><strong class="sum">'+cash(total)+'</strong>'+pair('Сегодня',now)+pair(label(m),period)+row('tab',2,'Накопления',cash(saved),'По целям · учтены отдельно'))+chart()+title('Последние операции',btn('tx',icon(5)+'Операция'))+pane(listing(d,l,u,true))+goalList()
  if(t===1){
    const filter=(key,name,a)=>'<select aria-label="'+name+'" data-filter="'+key+'">'+options(a,u[key])+'</select>'
-   return '<div class="filters">'+btn('tx','Операция')+btn('transfer','Перевод')+'</div><input id="query" type="search" placeholder="Поиск по операциям" value="'+esc(u.query)+'"><div class="filters">'+filter('kind','Тип',[['','Все типы'],...types])+filter('cat','Категория',[['','Все категории'],...d.cats.map(x=>[x.id,x.name])])+filter('acc','Счёт',[['','Все счета'],...d.accounts.map(x=>[x.id,x.name])])+filter('order','Порядок',[['new','Сначала новые'],['old','Сначала старые'],['sum','По сумме и валюте']])+btn('archive',u.archive?'Архив ✓':'Архив')+btn('monthOnly',u.monthOnly?label(m):'Все даты')+'</div>'+(u.monthOnly?month:'')+'<section class="pane" id="list">'+listing(d,l,u)+'</section>'+(!u.monthOnly?month:'')+regular()
+   return '<div class="filters">'+btn('tx',icon(5)+'Операция')+btn('transfer',icon(1)+'Перевод')+'</div><input id="query" type="search" placeholder="Поиск по операциям" value="'+esc(u.query)+'"><div class="filters">'+filter('kind','Тип',[['','Все типы'],...types])+filter('cat','Категория',[['','Все категории'],...d.cats.map(x=>[x.id,x.name])])+filter('acc','Счёт',[['','Все счета'],...d.accounts.map(x=>[x.id,x.name])])+filter('order','Порядок',[['new','Сначала новые'],['old','Сначала старые'],['sum','По сумме и валюте']])+btn('archive',u.archive?'Архив ✓':'Архив')+btn('monthOnly',u.monthOnly?label(m):'Все даты')+'</div>'+(u.monthOnly?month:'')+'<section class="pane" id="list">'+listing(d,l,u)+'</section>'+(!u.monthOnly?month:'')+regular()
  }
  const budgets=()=>title('Бюджет · RUB')+pane(d.cats.filter(x=>x.value).map(x=>{
    const spent=flow(l.history.filter(y=>l.cur.get(y.acc)==='RUB'&&y.cat===x.id),m)
    const n=x.type==='in'?spent.income:spent.expense
    return row('cats',x.id,esc(x.name),money(n,'RUB'),x.type==='in'?'Доход':'Расход','из '+money(x.value,'RUB'))+progress(n,x.value)
  }).join('')||empty('Укажите лимит в категории'))
- if(t===2)return month+pane(row('tab',0,'Общий баланс',cash(total),c)+[...l.balances].map(([id,v])=>id?row('accounts',id,esc(u.names.get(id)),money(v,l.cur.get(id)),'Старт · '+money(u.openings.get(id),l.cur.get(id))):'<div class="pair">Без счёта<b>'+money(v,'RUB')+'</b></div>').join('')+btn('transfer','Перевод','','soft wide'))+goalList()+budgets()+title('Категории и бюджет',btn('cats','Создать'))+pane(d.cats.map(x=>row('cats',x.id,esc(x.name),x.value?money(x.value,'RUB'):'›',x.type==='in'?'Цель дохода':'Лимит расходов')).join('')||empty('Создайте категорию'))
+ if(t===2)return month+pane(row('tab',0,'Общий баланс',cash(total),c)+[...l.balances].map(([id,v])=>id?row('accounts',id,esc(u.names.get(id)),money(v,l.cur.get(id)),'Старт · '+money(u.openings.get(id),l.cur.get(id))):'<div class="pair">Без счёта<b>'+money(v,'RUB')+'</b></div>').join('')+btn('transfer',icon(1)+'Перевод','','soft wide'))+goalList()+budgets()+title('Категории и бюджет',btn('cats','Создать'))+pane(d.cats.map(x=>row('cats',x.id,esc(x.name),x.value?money(x.value,'RUB'):'›',x.type==='in'?'Цель дохода':'Лимит расходов')).join('')||empty('Создайте категорию'))
  if(t===3){
    const sums=new Map()
    for(const x of rows)if(x.date.startsWith(m)&&x.type==='out')sums.set(x.cat,(sums.get(x.cat)||0)+x.value)
    return month+chart()+title('Сравнение месяцев')+pane(pair(label(m),period)+pair(label(shift(m,-1)),prev)+row('details','','Изменение сальдо',cash(period.net-prev.net),'К прошлому месяцу'))+title('Расходы по категориям')+pane([...sums].sort((a,b)=>b[1]-a[1]).map(([id,n])=>row('details',id,esc(u.names.get(id)),cash(n),Math.round(n/period.expense*100)+'%')+progress(n,period.expense)).join('')||empty('В этом месяце расходов нет'))+regular()+goalList()+(c==='RUB'?budgets():'')
  }
- return '<section class="pane identity">'+avatar(d.avatar||u.shared.avatar)+'<h2>'+esc(d.profile||u.shared.display_name||u.email||'Гость')+'</h2><small>'+esc(u.number|| (u.email?'ATLANT ID':'На устройстве'))+'</small><small id="status">'+esc(u.status)+'</small>'+btn('profile','Изменить профиль')+'</section>'+pane(row('tab',2,'Счета',d.accounts.length)+row('tab',2,'Накопления',cash(saved),c)+(u.email?row('sync','','Синхронизация','↻',esc(u.email))+row('guestCopy','','Копировать гостевые данные','›','Заменит записи этого аккаунта')+row('logout','','Выйти','›'):row('login','','Войти по почте','›')+row('signup','','Регистрация','›')+row('link','','Подключить ATLANT ID','›')))+title('Настройки')+pane(row('motion','','Уменьшить движение',u.lite?'Вкл':'Выкл')+row('export','','Экспорт JSON','↓')+row('import','','Импорт JSON','↑')+row('undo','','Восстановить копию','›','До последней замены или удаления')+row('original','','До миграции','›','Локальный снимок'))+'<small class="stamp">ATLANT Finance 1.0.0</small>'
+ return '<section class="pane identity">'+avatar(d.avatar||u.shared.avatar)+'<h2>'+esc(d.profile||u.shared.display_name||u.email||'Гость')+'</h2><small>'+esc(u.number|| (u.email?'ATLANT ID':'На устройстве'))+'</small><small id="status">'+esc(u.status)+'</small>'+btn('profile','Изменить профиль')+'</section>'+pane(row('tab',2,'Счета',d.accounts.length)+row('tab',2,'Накопления',cash(saved),c)+(u.email?row('sync','','Синхронизация','↻',esc(u.email))+row('guestCopy','','Копировать гостевые данные','›','Заменит записи этого аккаунта')+row('logout','','Выйти','›'):row('login','','Войти по почте','›')+row('signup','','Регистрация','›')+row('link','','Подключить ATLANT ID','›')))+title('Настройки')+pane(row('motion','','Уменьшить движение',u.lite?'Вкл':'Выкл')+row('export','','Экспорт JSON','↓')+row('import','','Импорт JSON','↑')+row('undo','','Восстановить копию','›','До последней замены или удаления')+row('original','','До миграции','›','Локальный снимок'))+'<small class="stamp">ATLANT Finance 1.0.1</small>'
 }

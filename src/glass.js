@@ -1,105 +1,107 @@
-// Keep native focus, IME composition and form validation while revealing one field at a time.
+// ATLANT ID · Centered editor. Keep native controls and all values in the form.
 export function stepFields(form){
-  const body=form.querySelector('.body');
-  const steps=[...body.children].filter(el=>el.matches('label:not(.inline)'));
-  const paid=body.querySelector('#paid');
-  const stage=form.elements.namedItem('stage');
-  if(paid&&stage){
-    const holder=document.createElement('div');
-    const index=steps.indexOf(stage.closest('label'));
-    steps[index].before(holder);holder.append(steps[index],paid);steps[index]=holder;
-    holder.className='stage-step';
+  const body=form.querySelector('.body')
+  const fields=[...body.children].filter(el=>el.matches('label,#paid'))
+  if(!fields.length)return
+  const input=el=>el.querySelector('input,textarea,select')
+  const choice=el=>input(el).matches('select,[type=date],[type=file],[type=checkbox],[type=radio]')
+  const picks=fields.filter(choice),text=fields.filter(el=>!choice(el))
+  const pages=[]
+  function group(items){
+    for(let i=0;i<items.length;i+=2)pages.push(items.slice(i,i+2))
   }
-  const input=i=>steps[i].querySelector('input,textarea,select');
-  const controls=document.createElement('div');
-  controls.className='step-controls';
-  const back=document.createElement('button'),next=document.createElement('button'),meter=document.createElement('small');
-  back.type=next.type='button';back.textContent='Назад';
-  controls.append(back,meter,next);steps.at(-1).after(controls);
-  const remove=body.querySelector('.inline');
-  let first=0,last=0;
-  for(let i=0;i<steps.length;i++){
-    const fld=input(i);
-    if(fld.tagName==='INPUT')fld.enterKeyHint=i===steps.length-1?'done':'next';
+  // The conditional payment date stays on the date page, never alone.
+  const paid=body.querySelector('#paid')
+  if(paid){
+    group(picks.filter(el=>el!==paid&&input(el).name!=='due'))
+    pages.push([picks.find(el=>input(el).name==='due'),paid].filter(Boolean))
+  }else group(picks)
+  group(text)
+  const modal=form.closest('dialog')
+  modal.classList.add('editor')
+  const stage=document.createElement('div')
+  stage.className='page-fields'
+  body.prepend(stage)
+  const panels=pages.map(items=>{
+    const panel=document.createElement('div')
+    panel.className='editor-page'
+    panel.append(...items);stage.append(panel)
+    return panel
+  })
+  const controls=document.createElement('div')
+  controls.className='step-controls'
+  controls.innerHTML='<button type="button" class="back">Назад</button><small aria-live="polite"></small><button type="button" class="next">Далее</button>'
+  const [back,meter,next]=controls.children
+  const save=form.querySelector('button.save,button.primary')
+  const actions=form.querySelector('.actions')
+  if(actions)body.append(actions)
+  const error=form.querySelector('[role=alert]')
+  if(error)body.append(error)
+  controls.append(save);form.append(controls)
+  const last=pages.length-1
+  let current=0
+  function show(i){
+    current=i
+    panels.forEach((panel,j)=>panel.hidden=i!==j)
+    back.hidden=i===0
+    meter.textContent=last?(i+1)+' / '+pages.length:''
+    next.hidden=i===last
+    save.hidden=i!==last
+    body.scrollTop=0
+    form.dispatchEvent(new Event('fieldchange'))
   }
-  function paint(){
-    steps.forEach((el,i)=>{
-      const hidden=i<first||i>last;
-      el.classList.toggle('reveal',!hidden&&el.hidden);
-      el.hidden=hidden;
-    });
-    form.querySelector('.primary').hidden=last!==steps.length-1;
-    if(remove)remove.hidden=last!==steps.length-1;
-    back.hidden=first===0&&last===0;
-    meter.textContent=(last+1)+' / '+steps.length;
-    next.hidden=last===steps.length-1;
-    next.textContent=input(last).value||input(last).required?'Далее':'Пропустить';
-    meter.setAttribute('aria-label','Поле '+(last+1)+' из '+steps.length);
+  function advance(){
+    if(current===last)return
+    for(const el of pages[current])if(!el.hidden&&!input(el).reportValidity())return
+    show(current+1)
   }
-  function show(i,focus){
-    if(i<0||i>=steps.length||!body.isConnected)return;
-    first=Math.max(0,i-1);last=i;paint();
-    if(focus)input(i).focus({preventScroll:true});
-    form.dispatchEvent(new Event('fieldchange'));
-  }
-  function proceed(i){
-    const fld=input(i);
-    if(!fld.reportValidity())return;
-    if(i<steps.length-1)show(i+1,true);
-  }
-  back.onclick=()=>show(last-1,true);
-  next.onclick=()=>proceed(last);
-  steps.forEach((el,i)=>{
-    const fld=input(i);
-    function reveal(e){
-      if(e.isComposing||i!==last)return;
-      if(fld.matches('select,[type=date],[type=file]')&&e.type!=='change')return;
-      if(fld.value.trim()&&fld.validity.valid&&i<steps.length-1){
-        show(i+1,false);
-      }else next.textContent=fld.value||fld.required?'Далее':'Пропустить';
-    }
-    fld.addEventListener('input',reveal);
-    fld.addEventListener('change',reveal);
-    fld.addEventListener('compositionend',reveal);
-    fld.addEventListener('keydown',e=>{
-      if(e.key==='Enter'&&!e.isComposing&&fld.tagName==='INPUT'&&i<steps.length-1){
-        e.preventDefault();proceed(i);
-      }
-    });
-    fld.addEventListener('invalid',()=>{if(el.hidden)show(i,false)});
-  });
-  paint();
+  next.onclick=advance
+  back.onclick=()=>show(current-1)
+  pages.forEach((items,i)=>items.forEach(el=>{
+    const control=input(el)
+    control.addEventListener('invalid',()=>{if(panels[i].hidden)show(i)})
+    control.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'||e.isComposing||!control.matches('input')||choice(el))return
+      const following=items[items.indexOf(el)+1]
+      if(following){e.preventDefault();input(following).focus({preventScroll:true})}
+      else if(i<last){e.preventDefault();advance()}
+    })
+  }))
+  show(0)
 }
+
 export function fitSheet(dialog){
-  const view=window.visualViewport;
-  let frame;
+  const view=window.visualViewport
+  let frame=0
   function fit(){
-    if(!dialog.open||frame)return;
+    if(!dialog.open||frame)return
     frame=requestAnimationFrame(()=>{
-      frame=0;
-      if(!dialog.open)return;
-      const h=view?.height||innerHeight;
-      const y=view?.offsetTop||0;
-      const offset=Math.max(0,document.documentElement.clientHeight-y-h);
-      if(dialog.style.getPropertyValue('--visible')!==h+'px')dialog.style.setProperty('--visible',h+'px');
-      if(dialog.style.getPropertyValue('--rise')!==offset+'px')dialog.style.setProperty('--rise',offset+'px');
-      dialog.classList.toggle('keyboard',offset>90);
-      const field=document.activeElement;
-      if(!field||!dialog.contains(field)||!field.matches('textarea,input,select'))return;
-      const bounds=field.getBoundingClientRect(),box=dialog.getBoundingClientRect();
-      const bottom=box.bottom-14,top=box.top+64;
-      if(bounds.bottom>bottom)dialog.scrollTop+=bounds.bottom-bottom;
-      else if(bounds.top<top)dialog.scrollTop-=top-bounds.top;
-    });
+      frame=0
+      if(!dialog.open)return
+      const h=Math.round(view?.height||innerHeight)
+      const y=Math.round(view?.offsetTop||0)
+      const rise=Math.max(0,document.documentElement.clientHeight-y-h)
+      for(const [key,value] of [['--visible',h],['--viewport-top',y],['--rise',rise]]){
+        if(dialog.style.getPropertyValue(key)!==value+'px')dialog.style.setProperty(key,value+'px')
+      }
+      dialog.classList.toggle('keyboard',rise>90)
+      const el=document.activeElement,body=dialog.querySelector('.body')
+      if(!dialog.classList.contains('editor')||!body?.contains(el))return
+      const box=body.getBoundingClientRect(),field=el.getBoundingClientRect()
+      if(field.bottom>box.bottom)body.scrollTop+=field.bottom-box.bottom+4
+      else if(field.top<box.top)body.scrollTop-=box.top-field.top+4
+    })
   }
-  view?.addEventListener('resize',fit);
-  view?.addEventListener('scroll',fit);
-  window.addEventListener('resize',fit);
-  dialog.addEventListener('focusin',fit);
-  dialog.addEventListener('close',()=>{if(!dialog.open){
-    dialog.classList.remove('keyboard','auth');dialog.style.removeProperty('--visible');dialog.style.removeProperty('--rise');
-  }});
-  return fit;
+  view?.addEventListener('resize',fit)
+  view?.addEventListener('scroll',fit)
+  window.addEventListener('resize',fit)
+  dialog.addEventListener('focusin',fit)
+  dialog.addEventListener('close',()=>{
+    if(dialog.open)return
+    dialog.classList.remove('keyboard','auth','editor')
+    for(const key of ['--visible','--viewport-top','--rise'])dialog.style.removeProperty(key)
+  })
+  return fit
 }
 export function liquidDock(nav,choose){
   let drag=null,suppress=false,release;

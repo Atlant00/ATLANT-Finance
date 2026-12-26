@@ -1,6 +1,6 @@
-const prefix='finance-2:'+self.registration.scope+':',version=prefix+'1.0.0-2'
+const prefix='finance-2:'+self.registration.scope+':',version=prefix+'1.0.1-1'
 const paths=['./','index.html','icon.png','manifest.webmanifest','atlant-streak.js',
- ...['tokens','app','glass','finance'].map(x=>'styles/'+x+'.css'),
+ ...['tokens','app','glass','finance','editor'].map(x=>'styles/'+x+'.css'),
  ...['app','cloud','forms','glass','model','store','views'].map(x=>'src/'+x+'.js')]
 const urls=paths.map(path=>new URL(path,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'}))))))

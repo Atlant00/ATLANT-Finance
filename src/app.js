@@ -29,7 +29,7 @@ function index(){
 function render(){
  document.documentElement.classList.toggle('lite',u.lite)
  $('#heading').textContent=tabs[u.tab]
- $('#date').textContent=new Date().toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'long'})
+ $('#date').textContent=new Date().toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'long'}).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
  $('#account').innerHTML=avatar(d.avatar||u.shared.avatar)
  $('#action').innerHTML=u.tab===4?'':btn(u.tab===2?'accounts':'tx',icon(5)+'<span class="sr">Добавить</span>','','round')
  nav.style.setProperty('--pos',u.tab)
