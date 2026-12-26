@@ -86,6 +86,21 @@ try{
         else $('dialog [data-act=close]').click()
       })
       if($('dialog').open)throw Error('Dialog remained open')
+      if(!location.pathname.startsWith('/previous/')){
+        tab(1)
+        const list=$(crm?'#results-1':'#list')
+        if(!list||list.querySelectorAll(crm?'.item':'.entry').length<40)throw Error('List was lost on return')
+        scrollTo(0,445)
+        await frame()
+        tab(0);await frame();tab(1);await frame()
+        if(Math.abs(scrollY-445)>3)throw Error('Lost scroll position '+scrollY)
+        type('Студия 222')
+        if(!list.textContent.includes('Студия 222'))throw Error('Search result missing')
+        type('no-results-zzz')
+        if(list.querySelector('.item,.entry'))throw Error('Stale results')
+        type('')
+        if(!list.querySelector('.item,.entry'))throw Error('Empty after reset')
+      }
       return report
     },crm)
     console.log('CONTINUOUS',engine.name(),base?'before':'after',JSON.stringify(result))

@@ -53,17 +53,15 @@ function render(){
  ;[...nav.querySelectorAll('button')].forEach((el,i)=>el.setAttribute('aria-current',i===u.tab?'page':'false'))
  }
  // Keep one dashboard per tab, invalidated on every ledger change.
- if(u.tab!==4){
-   const key=panelKey()
-   let entry=prepared.get(u.tab)
-   if(!entry||entry.key!==key){
-     const template=document.createElement('template')
-     template.innerHTML=view(d,l,u)
-     entry={key,nodes:[...template.content.childNodes]}
-     prepared.set(u.tab,entry)
-   }
-   if(root.firstChild!==entry.nodes[0])root.replaceChildren(...entry.nodes)
- }else root.innerHTML=view(d,l,u)
+ const key=panelKey()
+ let entry=prepared.get(u.tab)
+ if(!entry||entry.key!==key||u.tab===4&&entry.image!==image){
+   const template=document.createElement('template')
+   template.innerHTML=view(d,l,u)
+   entry={key,image,nodes:[...template.content.childNodes]}
+   prepared.set(u.tab,entry)
+ }
+ if(root.firstChild!==entry.nodes[0])root.replaceChildren(...entry.nodes)
 }
 function go(n,shortcut=false){
  if(!state||dialog.open)return
@@ -74,10 +72,10 @@ function go(n,shortcut=false){
  u.tab=+n;render()
  const target=direction&&!shortcut?offsets[u.tab]||0:0
  if(current!==target)window.scrollTo({top:target,behavior:!direction&&!reduceMotion.matches&&!u.lite?'smooth':'instant'})
- if(direction&&!u.lite&&!reduceMotion.matches)transition=root.animate([
+ if(direction&&!u.lite&&!reduceMotion.matches)transition=$('#heading').animate([
    {opacity:.88,transform:'translate3d('+direction*8+'px,0,0)'},
    {opacity:1,transform:'translate3d(0,0,0)'}
- ],{duration:178,easing:'cubic-bezier(.18,.8,.24,1)'})
+ ],{duration:155,easing:'cubic-bezier(.18,.8,.24,1)'})
 }
 function save(data,reason='',base=d){
  return serial(async()=>{
