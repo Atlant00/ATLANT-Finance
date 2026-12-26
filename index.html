@@ -1,296 +1,34 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000"><meta name="apple-mobile-web-app-capable" content="yes"><title>ATLANT Finance</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{--bg:#000;--fg:#f7f7f7;--panel:#000;--line:#292929;--muted:#858585;--g: #65efa0;--r:#ff555d;--o:#bd805b;--z:#ffcc6b;color-scheme:dark;margin:auto;max-width:570px;padding:calc(22px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));background:var(--bg);color:var(--fg);font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
-body.light{--bg:#f4f4f7;--fg:#101016;--panel:white;--line:#ccc;--muted:#606068;--z:#945c00;--g:#087738;color-scheme:light}
-header{text-align:center;font-size:23px;letter-spacing:3px;font-weight:900;text-shadow:0 0 15px #ffffff55;margin:5px 0 23px}header small{letter-spacing:2.7px;font-size:9px;margin-top:6px}
-button,input,select,a{font:inherit;color:inherit}button,a{cursor:pointer;background:none;border:0;text-decoration:none;padding:0;min-height:40px}button:active{opacity:.6}
-h1{font-size:26px;letter-spacing:-.7px;margin:0}h2{font-size:17px;margin:0}section,dialog,footer{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:16px;margin:12px 0}main{animation:appear .24s}@keyframes appear{from{opacity:.45}}
-.row,.pair,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left}.flex{justify-content:flex-start;width:auto}.pair>*{flex:1;min-width:0;margin:0}.row>*{min-width:0;overflow-wrap:anywhere}small,label,.empty{display:block;color:var(--muted);font-size:13px;font-weight:400;line-height:1.55}.empty{text-align:center;padding:18px 4px}svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 0 4px #ffffff40)}
-.hero{text-align:center;padding:19px 8px}.hero strong{display:block;font-size:clamp(28px,9vw,42px);letter-spacing:-1.3px;margin-top:6px;overflow-wrap:anywhere;text-shadow:0 0 18px #ffffff38}
-big{display:block;font-weight:720;font-size:clamp(18px,5.3vw,26px);letter-spacing:-.6px;overflow-wrap:anywhere}.pair big{margin-top:11px}.lit{color:var(--c);text-shadow:0 0 12px color-mix(in srgb,currentColor 35%,transparent)}.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:4px}.amount{text-align:right;font-weight:650;flex-shrink:0;max-width:55%}.track{height:6px;border-radius:8px;background:var(--line);margin:10px 0 5px}.track div{height:100%;background:var(--c);border-radius:8px;box-shadow:0 0 9px var(--c)}sup{font-size:10px;margin-left:4px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:570px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(20px);padding:11px 6px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);gap:0;z-index:2}nav button{flex:1;font-size:10px;color:var(--muted)}nav svg{display:block;margin:0 auto 6px;filter:none}nav .active{color:var(--fg);filter:drop-shadow(0 0 6px #ffffff66)}
-.primary{background:#fff;color:#050505;font-weight:700;border-radius:15px;padding:12px;min-height:48px;width:100%;box-shadow:0 0 16px #ffffff20}
-input,select{width:100%;min-width:0;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;min-height:48px;display:block;margin:5px 0 13px}dialog{color:inherit;margin:auto;width:min(94%,440px);max-height:88dvh;overscroll-behavior:contain}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}label{margin-top:10px}.danger{color:var(--r);width:100%;margin-top:10px}.ring{width:180px;height:180px;margin:18px auto;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 20px #ffffff12}.ring b{width:140px;height:140px;border-radius:50%;background:var(--panel);display:grid;place-content:center;text-align:center}.dot{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);display:inline-block}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.grid label{margin:0;display:grid;place-items:center;border:1px solid transparent;border-radius:12px;height:44px}.grid input{position:absolute;opacity:0;width:1px;min-height:1px;margin:0}.grid label:has(:checked){border-color:var(--fg);color:var(--fg)}.grid .dot{width:21px;height:21px}footer{margin-top:26px}footer a{display:flex;align-items:center;font-weight:600}summary{cursor:pointer;font-weight:650;font-size:17px;padding:4px 0}
-.block{display:block;width:100%;text-align:inherit}.item.block{text-align:left}nav button{min-width:0}@media(max-width:390px){.pair section{padding:12px}.pair .flex{gap:6px;font-size:14px}.pair big{font-size:18px}nav button{font-size:9px}}.hero button{text-align:center}.item .flex{min-width:0;overflow-wrap:anywhere}dialog{margin:auto}nav{gap:0}main>div.row+div.row{margin-top:12px}#q{margin-top:16px}footer{margin-bottom:40px}
-button,a,summary,.grid label{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button{appearance:none;-webkit-appearance:none}
-button:focus:not(:focus-visible){outline:none}
-button:focus-visible,summary:focus-visible{outline:1px solid var(--fg);outline-offset:2px}
-[data-a=close]{width:44px;color:var(--fg);font-size:19px}
-
-
-.today{font-size:11px;letter-spacing:.08em;text-align:right}
-#sync{overflow-wrap:anywhere}
-#splash{position:fixed;inset:0;background:#000;z-index:30;overflow:hidden}
-#splash.starting{animation:splashEnter 1.55s ease forwards;pointer-events:none}
-@keyframes splashEnter{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
-.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin:3px 1px 25px}
-.brand{font-weight:900;font-size:23px;letter-spacing:1.5px;text-shadow:0 0 13px #fff8}
-.subtitle{font-size:9px;letter-spacing:2.4px;color:#aaa;margin-top:5px}
-.today{font-size:11px;color:#777;padding-top:7px;text-align:right}
-.eyebrow{font-size:10px;letter-spacing:2px;color:#777;text-transform:uppercase;margin-bottom:8px}
-.card-title{font-size:11px;color:#999;letter-spacing:1.15px;text-transform:uppercase;margin-bottom:13px}
-.tiny{font-size:11px;color:#858585;line-height:1.5}
-.profile-avatar{width:48px;height:48px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:24px}
-.profile-avatar img{width:100%;height:100%;object-fit:cover}
-.pill{border:1px solid #393939;border-radius:30px;padding:7px 11px;font-size:11px;color:#bbb;background:#090909}
-.atl-tip {color:color-mix(in srgb,var(--text) 70%,transparent); font-size:13px; font-weight:450; line-height:1.45; margin:0 2px 17px; letter-spacing:.01em; text-wrap:pretty}
-.section-head+.atl-tip {margin-top:-9px}
-.atl-kicker {display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:1.9px;text-transform:uppercase;margin-bottom:12px}
-.atl-dot {width:7px;height:7px;flex-shrink:0;border-radius:100%;background:currentColor;box-shadow:0 0 9px currentColor}
-.atl-account [data-status],.atl-desc {font-size:13px;line-height:1.55;color:color-mix(in srgb,var(--text) 72%,transparent);margin:7px 0 13px;overflow-wrap:anywhere}
-.atl-email {font-size:16px;font-weight:600;overflow-wrap:anywhere}
-.atl-row {display:flex;gap:9px;flex-wrap:wrap}
-.atl-row>button {flex:1 1 124px;font-size:14px;min-height:44px;margin:0}
-body{--text:var(--fg);--blue:#69baff;padding-top:calc(18px + env(safe-area-inset-top));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif}
-body.light{--blue:#1262a0}
-.topbar{text-align:left;font:inherit;letter-spacing:normal;text-shadow:none;gap:6px}
-.brand{font-size:clamp(17px,5.85vw,23px);white-space:nowrap}
-.subtitle{font-size:clamp(7px,2.25vw,9px);letter-spacing:clamp(1.4px,.6vw,2.4px)}
-.today{letter-spacing:normal;white-space:nowrap;line-height:normal;font-size:clamp(9px,2.8vw,11px)}
-.section-head{margin:0 0 17px;justify-content:flex-start}
-.section-head h1{font-size:22px;letter-spacing:.3px;flex:1}
-
-section,footer,dialog{border-radius:19px;min-width:0}
-body:not(.light) :is(section,footer,dialog){background:linear-gradient(145deg,#111,#060606);border-radius:19px;box-shadow:0 0 22px #fff1}
-body:not(.light) :is(h1,h2,.metric,big,.amount,.atl-email,.atl-kicker,.hero strong){text-shadow:0 0 13px #fff7}
-body:not(.light) .lit{text-shadow:0 0 13px color-mix(in srgb,currentColor 48%,transparent)}
-body:not(.light) svg{filter:drop-shadow(0 0 5px #fff5)}
-.hero small,.flows .flex,.savings .flex,summary,section h2{color:#999;font-size:11px;letter-spacing:1.15px;text-transform:uppercase;font-weight:400}
-.hero strong{font-size:clamp(26px,7.4vw,36px);font-weight:800;letter-spacing:-.7px}
-.flows .flex,.savings .flex{gap:7px}
-.flows svg,.savings svg{width:18px;height:18px;color:var(--fg)}
-.flows big{margin-top:13px;font-weight:800}
-.savings button{display:block}
-.savings big{margin-top:10px}
-.track{height:5px}
-.pair{gap:11px}
-.profile-avatar,.pill{flex:none}
-.identity{flex:1;overflow-wrap:anywhere}
-.metric{font-size:20px;letter-spacing:-.7px;font-weight:800}
-.pill{min-height:30px}
-.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0 4px;overflow-wrap:anywhere}
-.profile-grid strong{font-size:16px}
-.secondary{border-radius:11px;border:1px solid #393939;background:#111;padding:9px 12px;font-size:12px;min-height:36px}
-.remove-photo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.remove-photo input{width:18px;min-height:18px;margin:0}
-.atl-dot{color:var(--muted)}
-.atl-dot[data-state=ok]{color:var(--g)}
-.atl-dot[data-state=waiting]{color:var(--z)}
-.atl-row button{border-radius:11px;min-width:0;padding:10px 6px;font-size:clamp(12px,3.55vw,14px)}
-.atl-row .primary{background:#f7f7f7}
-nav{padding:9px 4px calc(9px + env(safe-area-inset-bottom));isolation:isolate}
-body:not(.light) nav{background:#000}
-nav::before{content:"";position:absolute;top:5px;left:4px;width:calc((100% - 8px)/5);height:46px;border:1px solid #777;border-radius:13px;background:linear-gradient(145deg,#ffffff1c,#ffffff05);box-shadow:0 0 17px #fff2,inset 0 0 12px #fff1;transform:translateX(calc(var(--tab,0)*100%));transition:transform .38s cubic-bezier(.2,.8,.2,1);pointer-events:none;box-sizing:border-box}
-nav button{position:relative;font-size:clamp(8px,2.25vw,10px);display:grid;justify-items:center;align-content:center;gap:4px}
-nav svg,.profile-icon{display:block;width:21px;height:21px;line-height:21px;font-size:19px;margin:0}
-body:not(.light) nav button:not(.active) svg{filter:none}
-nav button.active{text-shadow:0 0 10px #fff9}
-nav button.active :is(svg,span){transform:translateY(-1px) scale(1.1)}
-.light :is(.secondary,.pill){background:white;color:#222;border-color:#ddd}
-.light :is(.subtitle,.card-title,.eyebrow,.tiny,.hero small,.flows .flex,.savings .flex,summary,section h2){color:#555}
-.light nav::before{background:#0001}
-@media(max-width:365px){section{padding:12px}.flows .flex{font-size:10px;letter-spacing:.7px}.atl-row>button{flex-basis:100%}.topbar{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){nav::before{transition:none}}
-.segmented{display:flex;gap:4px;background:#080808;border:1px solid #292929;padding:4px;border-radius:12px}
-.segmented button{flex:1;border:0;background:transparent;color:#777;border-radius:9px;padding:9px 5px;font-size:10px}
-.segmented button.active{background:#eee;color:#050505;font-weight:800;box-shadow:0 0 12px #fff3}
-.light .segmented{background:#eee;border-color:#ddd}
-.light .segmented button.active{background:#111;color:#fff}
-
-.month-row [data-a="month:0"]{font-size:15px;font-weight:600;letter-spacing:.1px}
-
-.profile-grid{margin-bottom:10px}
-.preferences .card-title:not(:first-child){margin-top:20px}
-.preferences .segmented button{min-height:31px;white-space:nowrap;min-width:37px}
-.backup-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.backup-actions button{border-radius:11px;min-height:36px;font-size:12px;padding:9px 11px}
-.preferences .tiny+.tiny{margin-top:8px}
-.preferences a{text-decoration:underline}
-dialog .atl-tip{margin:8px 0 14px}
-@media(max-width:350px){.backup-actions button{font-size:11px;padding:8px 6px}}
-button[data-a="close"]{appearance:none;-webkit-appearance:none;display:grid;place-items:center;min-width:44px;color:var(--fg);background:transparent;border-radius:50%;-webkit-tap-highlight-color:transparent}
-button[data-a="close"]:focus{outline:none}
-button[data-a="close"]:focus-visible{outline:1px solid var(--fg)}
-button[data-a="close"] svg{pointer-events:none}
-
-nav button{min-width:0;font-size:clamp(9px,2.55vw,11px)}
-
-body:not(.light) nav button.active{color:#fff;filter:none}
-body:not(.light) nav button.active svg{filter:drop-shadow(0 0 6px #fff9)}
-body:not(.light) nav button.active .profile-icon{text-shadow:0 0 12px #fff}
-nav .profile-icon{text-align:center}
-</style><link rel="preload" as="image" href="./atlantic.jpg?v=9" media="(prefers-reduced-motion: no-preference)">
-<link rel="stylesheet" href="./intro.css?v=9"><link rel="stylesheet" href="finance-ui.css?v=1.1.7"><style>atlant-streak{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;font-weight:620;vertical-align:middle}
-atlant-streak svg{width:18px;height:20px;flex:none;filter:drop-shadow(0 0 5px #ffffff57)}
-</style><body>
-<div id="splash" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-  <div class="intro-stage">
-    <img class="intro-atlas" width="900" height="900" fetchpriority="high" src="./atlas.webp" alt="Атлант держит Землю на плечах">
-  </div>
-  <div class="intro-brand">
-    <h1 id="intro-title">ATLANT<span>FINANCE</span></h1>
-    <p>PERSONAL FINANCE TRACKER</p>
-  </div>
-</div>
-<div id="appShell" inert><header class="topbar"><div><div class="brand">ATLANT FINANCE</div><div class="subtitle">PERSONAL FINANCE TRACKER</div></div><div id="todayLabel" class="today"></div></header><input type="file" accept="image/*" hidden style="display:none" id="avatarInput"><main id="app">Загрузка…</main><nav aria-label="Разделы"></nav><dialog id="modal" aria-labelledby="sheetTitle"></dialog><input hidden type=file id="backup" style="display:none" accept=".json,application/json"></div><script>
-(() => {
-  function startCamera(splash, art, earth) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const canvas = document.createElement('canvas');
-    canvas.className = 'atl-camera';
-    const gl = canvas.getContext('webgl', {alpha:false, antialias:false, depth:false, stencil:false});
-    if (!gl) return;
-    const release = () => {
-      splash.classList.remove('cinema');
-      canvas.remove();
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    };
-    try {
-      const program = gl.createProgram();
-      function attach(type, code) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader,code);
-        gl.compileShader(shader);
-        gl.attachShader(program,shader);
-        gl.deleteShader(shader);
-      }
-      attach(gl.VERTEX_SHADER, `attribute vec2 pos;
-        varying vec2 uv;
-        void main(){ uv=vec2(.5)+pos*vec2(.5,-.5); gl_Position=vec4(pos,0.,1.); }`);
-      attach(gl.FRAGMENT_SHADER, `precision highp float;
-varying vec2 uv;
-uniform sampler2D photo, ocean;
-uniform vec2 viewport, focus;
-uniform float span, shutter, mapped, light;
-vec3 scene(vec2 d, float amount){
-  vec3 c=vec3(0.);
-  if(amount<1.) c=texture2D(photo,vec2(.5,.177)+d).rgb;
-  if(amount>0.) c=mix(c,texture2D(ocean,vec2(.5,.42)+d/.375).rgb,amount);
-  return c;
-}
-void main(){
-  vec2 ray=(uv-focus)*viewport;
-  vec2 d=ray/span;
-  float r=length(d-vec2(0.,.03));
-  float amount=mapped*(1.-smoothstep(.132,.17,r))* (1.-smoothstep(.085,.119,d.y));
-  float radius=length(ray)/min(viewport.x,viewport.y);
-  float blur=shutter*smoothstep(.065,.55,radius);
-  vec3 c=scene(d,amount);
-  if(blur>.001){
-    vec3 acc=vec3(0.);
-    float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-    for(int i=0;i<7;i++){
-      float a=(float(i)+jitter)/7.-.5;
-      acc+=scene(d*(1.+a*blur),amount);
-    }
-    c=mix(c,acc/7.,smoothstep(.0,.032,blur)*.92);
-  }
-  gl_FragColor=vec4(max(vec3(0.),c*(1.+light*.68)-light*.115),1.);
-}`);
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return release();
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-      const pos = gl.getAttribLocation(program,'pos');
-      gl.enableVertexAttribArray(pos);
-      gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-      const u = {};
-      for(const key of ['photo','ocean','viewport','focus','span','shutter','mapped','light'])
-        u[key]=gl.getUniformLocation(program,key);
-      function upload(unit, name, img) {
-        gl.activeTexture(gl.TEXTURE0+unit);
-        gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-        for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
-        gl.uniform1i(u[name],unit);
-      }
-      upload(0,'photo',art);
-      // Lock the artwork before the first visible frame. Never swap during the move.
-      const detailed = earth.complete && earth.naturalWidth > 0;
-      if(detailed) upload(1,'ocean',earth);
-      else gl.uniform1i(u.ocean,0);
-      gl.uniform1f(u.mapped,detailed?1:0);
-      if(gl.getError()!==gl.NO_ERROR) return release();
-      const clamp=x=>Math.max(0,Math.min(1,x));
-      const smooth=x=>x*x*(3-2*x);
-      let w=0,h=0,size=0,clock;
-      const draw = ms => {
-        if(w!==splash.clientWidth || h!==splash.clientHeight){
-          w=splash.clientWidth; h=splash.clientHeight;
-          size=art.offsetWidth;
-          const ratio=Math.min(window.devicePixelRatio || 1,3840/Math.max(w,h),
-            Math.sqrt(3840*2160/(w*h)));
-          canvas.width=Math.max(1,Math.round(w*ratio));
-          canvas.height=Math.max(1,Math.round(h*ratio));
-          gl.viewport(0,0,canvas.width,canvas.height);
-          gl.uniform2f(u.viewport,w,h);
-        }
-        const t=clamp((ms-1000)/1500);
-        const move=smooth(clamp(t*1.5));
-        const zoom=Math.exp(.075*ms/2500+1.46*smooth(t));
-        gl.uniform2f(u.focus,.5,.5-(.12+.323*size/h)*(1-move));
-        gl.uniform1f(u.span,size*zoom);
-        gl.uniform1f(u.shutter,.135*Math.sin(Math.PI*t)**2);
-        gl.uniform1f(u.light,1-smooth(clamp(ms/1000)));
-        gl.drawArrays(gl.TRIANGLES,0,3);
-      };
-      draw(0);
-      if(gl.getError()!==gl.NO_ERROR || gl.isContextLost()) return release();
-      splash.append(canvas);
-      splash.classList.add('cinema');
-      function frame(){
-        try{
-          if(!splash.isConnected || gl.isContextLost()) return release();
-          const ms=clock.currentTime || 0;
-          draw(ms);
-          if(ms<2500) requestAnimationFrame(frame);
-          else release();
-        }catch{release()}
-      }
-      return () => {
-        clock=splash.getAnimations().find(a=>a.animationName==='atlFade');
-        if(!clock) return release();
-        requestAnimationFrame(frame);
-      };
-    } catch {release()}
-  }
-  const splash = document.getElementById('splash');
-  const shell = document.getElementById('appShell');
-  const art = splash.querySelector('.intro-atlas');
-  const earth = new Image();
-  earth.decoding = 'async';
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) earth.src='./atlantic.jpg?v=9';
-  let started=false, fallback;
-  function finish(){
-    clearTimeout(fallback);
-    shell.inert=false;
-    splash.remove();
-  }
-  function play(){
-    if(started || !splash.isConnected) return;
-    started=true;
-    clearTimeout(fallback);
-    fallback=setTimeout(finish,2900);
-    shell.classList.add('ready');
-    splash.addEventListener('animationend',e=>{
-      if(e.target===splash && e.animationName==='atlFade') finish();
-    });
-    let animate;
-    try{if(art.naturalWidth && !reduce) animate=startCamera(splash,art,earth)}catch{}
-    splash.classList.add('playing');
-    animate?.();
-  }
-  const ready = img => img.decode ? img.decode().catch(()=>{}) :
-    img.complete ? Promise.resolve() : new Promise(resolve=>{
-      img.addEventListener('load',resolve,{once:true});
-      img.addEventListener('error',resolve,{once:true});
-    });
-  fallback=setTimeout(play,1250);
-  Promise.all(reduce?[ready(art)]:[ready(art),ready(earth)]).then(play);
-})();
-</script>
-<script src="finance-ui.js?v=1.1.2"></script><script src="app.js?v=1.1.6"></script><script src="./atlant-glass.js?v=1"></script><script src="./atlant-streak.js" data-auth="atlant-finance-auth-v1"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ATLANT Finance">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://oxincivuxcponxqissca.supabase.co; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="application-version" content="1.0.0">
+  <title>ATLANT Finance</title>
+  <link rel="icon" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/app.css">
+  <link rel="stylesheet" href="./styles/glass.css">
+  <link rel="stylesheet" href="./styles/finance.css">
+  <script type="module" src="./src/app.js"></script>
+<script defer src="./atlant-streak.js" data-auth="atlant-finance-auth-v1"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main>
+    <header class="top"><div class="brand"><img src="./icon.png" width="32" height="32" alt="">ATLANT <span>Finance</span></div><div class="quick-profile"><button class="streak-pill" data-act="tab" data-id="4" title="Серия ATLANT"><atlant-streak></atlant-streak></button><button id="account" data-act="tab" data-id="4" aria-label="Открыть профиль"></button></div></header>
+    <div class="heading"><div><div id="date"></div><h1 id="heading">Главная</h1></div><div id="action"></div></div>
+    <div id="view"><p>Открываем Finance…</p><a href="./index.html">Повторить запуск</a></div>
+    <a hidden id="retry" href="./index.html">Повторить</a>
+  <input hidden id="upload" type="file" accept=".json,application/json"><button hidden id="upgrade" class="soft">Установить обновление</button></main>
+  <nav aria-label="Разделы Finance"></nav>
+  <dialog aria-labelledby="modalTitle"><form></form></dialog>
+  <div id="toast" role="status"></div>
+</body></html>

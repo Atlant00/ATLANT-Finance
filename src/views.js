@@ -1,0 +1,89 @@
+import {day,shift,flow,photo,due,decimal} from './model.js'
+const paths=["M3 10Q3 9 4 8L10 3Q12 1.5 14 3L20 8Q21 9 21 10V19Q21 21 19 21H15V15Q15 14 14 14H10Q9 14 9 15V21H5Q3 21 3 19Z","M3 7H21L17 3M21 17H3L7 21","M6 4.5H18Q22 4.5 22 8.5V15.5Q22 19.5 18 19.5H6Q2 19.5 2 15.5V8.5Q2 4.5 6 4.5ZM2 10H22M6 15H10","M3 19V13a2 2 0 0 1 4 0v6a2 2 0 0 1-4 0ZM10 19V5a2 2 0 0 1 4 0v14a2 2 0 0 1-4 0ZM17 19V9a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0Z"];
+
+paths.push('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0','M4 12h16M12 4v16')
+export const icon=i=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'
+export const tabs=['Главная','Транзакции','Счета','Статистика','Профиль']
+export const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+export const btn=(act,t,id='',cls='soft')=>'<button type="button" class="'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'">'+t+'</button>'
+export const options=(pairs,v)=>pairs.map(([key,t])=>'<option value="'+esc(key)+'" '+(key===v?'selected':'')+'>'+esc(t)+'</option>').join('')
+export const types=[['out','Расход'],['in','Доход'],['move','Перевод']]
+export const avatar=s=>'<span class="avatar">'+(photo(s)?'<img alt="" src="'+s+'">':icon(4))+'</span>'
+const symbols={RUB:'₽',EUR:'€',USD:'$',AMD:'֏'}
+export function money(n,c){
+ const [a,b]=decimal(n).split('.')
+ return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(b==='00'?'':','+b)+' '+(symbols[c]||c)
+}
+const title=(t,action='')=>'<div class="section"><h2>'+t+'</h2>'+action+'</div>'
+const pane=h=>'<section class="pane">'+h+'</section>'
+const empty=t=>'<p class="void">'+t+'</p>'
+const row=(a,id,t,n,sub='',tail='')=>btn(a,'<span>'+t+'<small>'+sub+'</small></span><b>'+n+'<small>'+tail+'</small></b>',id,'entry')
+const progress=(v,max)=>'<progress max="'+Math.max(1,max)+'" value="'+Math.min(v,max)+'"></progress>'
+const label=m=>new Date(m+'-01T12:00').toLocaleDateString('ru',{month:'long',year:'numeric'})
+export function listing(d,l,u,home=false){
+ let list=l.history
+ if(!home){
+   const q=u.query.toLowerCase().trim()
+   list=list.filter(x=>!!x.archived===u.archive&&(!u.kind||u.kind===x.type)&&(!u.cat||u.cat===x.cat)&&(!u.acc||u.acc===x.acc||u.acc===x.to)&&(!u.monthOnly||x.date.startsWith(u.month))&&(!q||[x.name,u.names.get(x.cat),u.names.get(x.acc),u.names.get(x.to),x.date,decimal(x.value)].join(' ').toLowerCase().includes(q)))
+   if(u.order==='old')list.reverse()
+   if(u.order==='sum')list.sort((a,b)=>l.cur.get(a.acc).localeCompare(l.cur.get(b.acc))||b.value-a.value)
+ }else list=list.filter(x=>!x.archived)
+ let last='',count=home?3:u.limit
+ return (list.slice(0,count).map(x=>{
+   const date=last===x.date?'':'<small class="stamp">'+x.date.split('-').reverse().join('.')+'</small>'
+   last=x.date
+   const move=x.type==='move',cat=move?'Перевод':u.names.get(x.cat)
+   return date+row('tx',x.id,esc(x.name||cat),(move?'⇄ ':x.type==='in'?'+':'−')+money(x.value,l.cur.get(x.acc)),esc(u.names.get(x.acc))+(move?' → '+esc(u.names.get(x.to)):' · '+esc(cat)))
+ }).join('')||empty(home?'Добавьте первую операцию':'Нет подходящих записей'))+(list.length>count?btn(home?'all':'more','Показать ещё','','wide soft'):'')
+}
+function graph(rows,m,c,total){
+ const days=+due(m,31).slice(-2),byDay=new Array(days).fill(0)
+ let balance=total
+ for(const x of rows){
+   const delta=x.type==='move'?0:x.value*(x.type==='in'?1:-1)
+   if(x.date>=m+'-01')balance-=delta
+   if(x.date.startsWith(m))byDay[+x.date.slice(-2)-1]+=delta
+ }
+ const values=byDay.map(n=>balance+=n),min=Math.min(...values),max=Math.max(...values)
+ const points=values.map((n,i)=>[4+292*i/(days-1),max===min?46:84-76*(n-min)/(max-min)])
+ const line=points.map(p=>p.join(',')).join(' ')
+ return '<div class="plot"><svg viewBox="0 0 300 94" aria-hidden="true"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="white" stop-opacity=".21"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs><path d="M4 8H296M4 46H296M4 84H296" stroke="#fff2" stroke-dasharray="2 4"/><polygon points="4,94 '+line+' 296,94" fill="url(#fade)"/><polyline points="'+line+'" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>'+points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#fff" data-tip="'+m+'-'+String(i+1).padStart(2,'0')+' · '+money(values[i],c)+'" '+(i===days-1?'':'opacity="0"')+'/>').join('')+'</svg><input aria-label="День на графике" type="range" min="1" max="'+days+'" value="'+days+'"><output>'+m+'-'+days+' · '+money(values.at(-1),c)+'</output></div>'
+}
+export function view(d,l,u){
+ const {tab:t,month:m,currency:c}=u
+ const cash=n=>money(n,c),rows=l.history.filter(x=>l.cur.get(x.acc)===c)
+ const period=flow(rows,m),prev=flow(rows,shift(m,-1)),now=flow(rows,day())
+ const total=l.totals.get(c)||0,goals=d.goals.filter(x=>x.currency===c)
+ const saved=goals.reduce((n,x)=>n+x.saved,0)
+ const currency='<select aria-label="Валюта" data-filter="currency">'+options(u.currencies.map(v=>[v,v]),c)+'</select>'
+ const month='<div class="period">'+btn('prev','‹','','round')+btn('now',label(m),'','')+btn('next','›','','round')+currency+'</div>'
+ const pair=(title,v)=>'<div class="pair"><small>'+title+'</small><b>+ '+cash(v.income)+'</b><b>− '+cash(v.expense)+'</b></div>'
+ const goalList=()=>title('Цели',btn('goals','Добавить'))+pane(goals.map(x=>row('goals',x.id,esc(x.name),cash(x.saved),x.date||'Без срока','из '+cash(x.value))+progress(x.saved,x.value)).join('')||empty('Укажите цель и сумму накоплений'))
+ const chart=()=>pane('<small>Баланс по дням · '+label(m)+'</small>'+graph(rows,m,c,total))
+ const regular=()=>{
+   let paid=0,plan=0,received=0
+   const items=d.fixed.filter(x=>l.cur.get(x.acc)===c).map(x=>{
+     const done=rows.find(y=>y.fixedId===x.id&&y.date.startsWith(m))
+     if(x.type==='out'){plan+=x.value;if(done)paid+=done.value}else if(done)received+=done.value
+     return row('fixed',x.id,esc(x.name),(x.type==='in'?'+':'−')+cash(x.value),due(m,x.day),done?'Проведено':'По плану')+(done?'':btn('pay','Провести за месяц',x.id,'soft wide'))
+   }).join('')
+   return title('Регулярные',btn('fixed','Создать'))+pane('<small>Расходы '+cash(paid)+' из '+cash(plan)+' · Доходы '+cash(received)+'</small>'+(items||empty('Ежемесячные операции появятся здесь')))
+ }
+ if(t===0)return month+pane('<small>Общий баланс · '+c+'</small><strong class="sum">'+cash(total)+'</strong>'+pair('Сегодня',now)+pair(label(m),period)+row('tab',2,'Накопления',cash(saved),'По целям · учтены отдельно'))+chart()+title('Последние операции',btn('tx','+ Операция'))+pane(listing(d,l,u,true))+goalList()
+ if(t===1){
+   const filter=(key,name,a)=>'<select aria-label="'+name+'" data-filter="'+key+'">'+options(a,u[key])+'</select>'
+   return '<div class="filters">'+btn('tx','Операция')+btn('transfer','Перевод')+'</div><input id="query" type="search" placeholder="Поиск по операциям" value="'+esc(u.query)+'"><div class="filters">'+filter('kind','Тип',[['','Все типы'],...types])+filter('cat','Категория',[['','Все категории'],...d.cats.map(x=>[x.id,x.name])])+filter('acc','Счёт',[['','Все счета'],...d.accounts.map(x=>[x.id,x.name])])+filter('order','Порядок',[['new','Сначала новые'],['old','Сначала старые'],['sum','По сумме и валюте']])+btn('archive',u.archive?'Архив ✓':'Архив')+btn('monthOnly',u.monthOnly?label(m):'Все даты')+'</div>'+(u.monthOnly?month:'')+'<section class="pane" id="list">'+listing(d,l,u)+'</section>'+(!u.monthOnly?month:'')+regular()
+ }
+ const budgets=()=>title('Бюджет · RUB')+pane(d.cats.filter(x=>x.value).map(x=>{
+   const spent=flow(l.history.filter(y=>l.cur.get(y.acc)==='RUB'&&y.cat===x.id),m)
+   const n=x.type==='in'?spent.income:spent.expense
+   return row('cats',x.id,esc(x.name),money(n,'RUB'),x.type==='in'?'Доход':'Расход','из '+money(x.value,'RUB'))+progress(n,x.value)
+ }).join('')||empty('Укажите лимит в категории'))
+ if(t===2)return month+pane(row('tab',0,'Общий баланс',cash(total),c)+[...l.balances].map(([id,v])=>id?row('accounts',id,esc(u.names.get(id)),money(v,l.cur.get(id)),'Старт · '+money(u.openings.get(id),l.cur.get(id))):'<div class="pair">Без счёта<b>'+money(v,'RUB')+'</b></div>').join('')+btn('transfer','Перевод','','soft wide'))+goalList()+budgets()+title('Категории и бюджет',btn('cats','Создать'))+pane(d.cats.map(x=>row('cats',x.id,esc(x.name),x.value?money(x.value,'RUB'):'›',x.type==='in'?'Цель дохода':'Лимит расходов')).join('')||empty('Создайте категорию'))
+ if(t===3){
+   const sums=new Map()
+   for(const x of rows)if(x.date.startsWith(m)&&x.type==='out')sums.set(x.cat,(sums.get(x.cat)||0)+x.value)
+   return month+chart()+title('Сравнение месяцев')+pane(pair(label(m),period)+pair(label(shift(m,-1)),prev)+row('details','','Изменение сальдо',cash(period.net-prev.net),'К прошлому месяцу'))+title('Расходы по категориям')+pane([...sums].sort((a,b)=>b[1]-a[1]).map(([id,n])=>row('details',id,esc(u.names.get(id)),cash(n),Math.round(n/period.expense*100)+'%')+progress(n,period.expense)).join('')||empty('В этом месяце расходов нет'))+regular()+goalList()+(c==='RUB'?budgets():'')
+ }
+ return '<section class="pane identity">'+avatar(d.avatar||u.shared.avatar)+'<h2>'+esc(d.profile||u.shared.display_name||u.email||'Гость')+'</h2><small>'+esc(u.number|| (u.email?'ATLANT ID':'На устройстве'))+'</small><small id="status">'+esc(u.status)+'</small>'+btn('profile','Изменить профиль')+'</section>'+pane(row('tab',2,'Счета',d.accounts.length)+row('tab',2,'Накопления',cash(saved),c)+(u.email?row('sync','','Синхронизация','↻',esc(u.email))+row('guestCopy','','Копировать гостевые данные','›','Заменит записи этого аккаунта')+row('logout','','Выйти','›'):row('login','','Войти по почте','›')+row('signup','','Регистрация','›')+row('link','','Подключить ATLANT ID','›')))+title('Настройки')+pane(row('motion','','Уменьшить движение',u.lite?'Вкл':'Выкл')+row('export','','Экспорт JSON','↓')+row('import','','Импорт JSON','↑')+row('undo','','Восстановить копию','›','До последней замены или удаления')+row('original','','До миграции','›','Локальный снимок'))+'<small class="stamp">ATLANT Finance 1.0.0</small>'
+}
