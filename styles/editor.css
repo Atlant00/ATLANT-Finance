@@ -1,14 +1,13 @@
 /* ATLANT ID • centered editor */
 dialog:not(.auth){
   --gap:max(12px,env(safe-area-inset-top),env(safe-area-inset-bottom));
-  position:fixed;inset:var(--viewport-top,0px) 0 auto;
-  top:calc(var(--viewport-top,0px) + var(--visible,100dvh)/2);
+  position:fixed;inset:var(--viewport-top,0px) 0 var(--rise,0px);
   width:min(418px,calc(100% - 28px));max-height:calc(var(--visible,100dvh) - 2*var(--gap));
-  margin:0 auto;transform:translateY(-50%);border-radius:29px;
+  margin:auto;transform:none;border-radius:29px;
   background:linear-gradient(145deg,#fff1,transparent 45%,#ffffff08),#090909ef;
   box-shadow:inset 0 1px #ffffff42,inset 0 -1px #fff1,0 24px 70px #000b;
 }
-dialog:not(.auth)[open]{animation:atl-fade .15s ease-out}
+dialog:not(.auth)[open]{animation:none}
 @keyframes atl-fade{from{opacity:0}}
 dialog.editor{height:362px;overflow:hidden;padding:0 16px 14px}
 dialog.editor.keyboard{--gap:9px}
