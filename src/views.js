@@ -36,7 +36,7 @@ function matches(x,u,q){
  }
  return text.includes(q)
 }
-export function listing(d,l,u,home=false){
+export function listing(d,l,u,home=false,start=0){
  let list=[]
  const count=home?3:u.limit
  if(!home){
@@ -56,8 +56,8 @@ export function listing(d,l,u,home=false){
    if(!x.archived)list.push(x)
    if(list.length>count)break
  }
- let last=''
- return (list.slice(0,count).map(x=>{
+ let last=list[start-1]?.date||''
+ return (list.slice(start,count).map(x=>{
    const date=last===x.date?'':'<small class="stamp">'+x.date.split('-').reverse().join('.')+'</small>'
    last=x.date
    const move=x.type==='move',cat=move?'Перевод':u.names.get(x.cat)

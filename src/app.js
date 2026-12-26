@@ -150,7 +150,15 @@ async function act(a,key){
  }
  if(a==='prev'||a==='next'||a==='now')u.month=a==='now'?day().slice(0,7):shift(u.month,a==='prev'?-1:1)
  else if(a==='archive'||a==='monthOnly')u[a]=!u[a]
- else if(a==='more')u.limit+=60
+ else if(a==='more'){
+   const previous=u.limit,box=$('#list'),entry=prepared.get(1)
+   u.limit+=60
+   box.querySelector('[data-act=more]')?.remove()
+   box.insertAdjacentHTML('beforeend',listing(d,l,u,false,previous))
+   entry.key=panelKey()
+   entry.lastHTML=null
+   return
+ }
  else if(a==='motion'){u.lite=!u.lite;localStorage.setItem('finance:lite',u.lite?'1':'0')}
  else if(a==='export')return download(d)
  else if(a==='import')return $('#upload').click()

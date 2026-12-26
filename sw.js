@@ -1,4 +1,4 @@
-const prefix='finance-2:'+self.registration.scope+':',version=prefix+'1.0.3-2'
+const prefix='finance-2:'+self.registration.scope+':',version=prefix+'1.0.3-3'
 const paths=['./','index.html','icon.png','manifest.webmanifest','atlant-streak.js',
  ...['tokens','app','glass','finance','editor'].map(x=>'styles/'+x+'.css'),
  ...['app','cloud','forms','glass','model','store','views'].map(x=>'src/'+x+'.js')]

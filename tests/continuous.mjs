@@ -64,8 +64,7 @@ try{
       for(let i=1;i<=tabs.length;i++){tab(i%tabs.length);await frame()}
       await sample('tabs',48,i=>tab((i+1)%tabs.length))
       tab(1)
-      const search=$(crm?'#search-1':'#query')
-      function type(q){search.value=q;search.dispatchEvent(new Event('input',{bubbles:true}))}
+      function type(q){const search=$(crm?'#search-1':'#query');search.value=q;search.dispatchEvent(new Event('input',{bubbles:true}))}
       await sample('search',42,i=>type(['Ст','Студия ','Студия 2','Студия 25','Студия 25'+i%10,''][i%6]))
       type('')
       for(let i=0;i<3;i++)$(crm?'#results-1 [data-act=moreRows]':'#list [data-act=more]')?.click()
