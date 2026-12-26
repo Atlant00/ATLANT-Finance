@@ -84,7 +84,7 @@ async function sync(manual=false){
      }
      conflict=false
      status(state.dirty?'Ожидает отправки':'Синхронизировано · v'+state.rev)
-     if(!dialog.open)render()
+     if(!dialog.open&&(result.next||result.conflict||u.tab===4))render()
    })
    if(manual)toast(u.status)
    if(!u.number||!u.shared.display_name){

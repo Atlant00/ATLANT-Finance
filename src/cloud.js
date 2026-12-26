@@ -82,7 +82,8 @@ export async function exchange(state,id,token){
     return {next:{...state,data:validate(remote.payload),rev}};
   }
   if(!state.dirty)return {};
-  const data={user_id:id,revision:rev+1,payload:state.data,updated_at:new Date().toISOString()};
+  // finance_state allows writes to payload only. The database supplies owner and revision.
+  const data={payload:state.data};
   const rows=await request(rev?table+match+'&revision=eq.'+rev+'&select=revision':table+'?select=revision',token,rev?'PATCH':'POST',data);
   if(rows?.[0]?.revision!==rev+1)throw Error('Версия изменилась. Повторите синхронизацию.');
   return {next:{...state,rev:rev+1,dirty:false}};

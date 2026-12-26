@@ -33,8 +33,44 @@ for(let tab=0;tab<5;tab++){
 return 'ok'
 }
 console.log('Ledger',run())
+import {exchange} from '../src/cloud.js'
+async function testExchange(){
+ const oldFetch=globalThis.fetch
+ let row, writes=0, race=false
+ globalThis.fetch=async (url,options)=>{
+   if(options.method!=='GET'){
+     const body=JSON.parse(options.body)
+     assert.deepEqual(Object.keys(body),['payload'])
+     writes++
+     if(row){
+       assert.equal(options.method,'PATCH')
+       assert.ok(url.includes('&revision=eq.'+row.revision+'&'))
+       if(race)return Response.json([])
+     }else assert.equal(options.method,'POST')
+     row={revision:(row?.revision||0)+1,payload:body.payload}
+   }
+   return Response.json(row?[row]:[])
+ }
+ try{
+   const first={data:model.blank(),rev:0,dirty:true}
+   const saved=(await exchange(first,'test','test')).next
+   assert.equal(saved.rev,1)
+   assert.equal(saved.dirty,false)
+   assert.equal((await exchange(first,'test','test')).conflict,true)
+   assert.equal((await exchange({...first,dirty:false},'test','test')).next.rev,1)
+   assert.equal(writes,1)
+   race=true
+   await assert.rejects(exchange({...saved,dirty:true},'test','test'))
+   race=false
+   assert.equal((await exchange({...saved,dirty:true},'test','test')).next.rev,2)
+   console.log('Mock REST write permissions, pull, conflict and stale revision OK')
+ }finally{globalThis.fetch=oldFetch}
+}
+await testExchange()
+let down=false
 const server=createServer(async(req,res)=>{
  try{
+   if(down){req.socket.destroy();return}
    const path=req.url==='/'?'index.html':req.url.slice(1)
    if(!/^[a-z0-9./-]+$/i.test(path)||path.includes('..'))throw Error()
    const file=await readFile(path)
@@ -45,6 +81,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(8080,'127.0.0.1',r))
 try{
  for(const engine of [chromium,webkit]){
+   down=false
    const browser=await engine.launch()
    try{
      const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
@@ -78,7 +115,15 @@ try{
      await page.waitForFunction(()=>document.querySelector('#toast').textContent!=='',null,{timeout:5000})
      await page.locator('nav button').first().tap()
      await page.waitForFunction(()=>document.querySelector('.sum')?.textContent.includes('123,45'))
-     await page.context().setOffline(true)
+     await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+     await page.evaluate(async()=>{
+       for (const resource of ['/', '/src/app.js','/styles/finance.css']){
+         if(!await caches.match(resource))throw Error('Missing cache '+resource)
+       }
+     })
+     // Block the origin itself. WebKit's setOffline can also block service worker navigations.
+     down=true
+     if(engine===chromium)await page.context().setOffline(true)
      await page.reload()
      await page.waitForSelector('.sum')
      assert.match(await page.innerText('.sum'),/123,45/)
