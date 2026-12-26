@@ -50,6 +50,8 @@ export function validate(data){
      }
      if(k==='cats')check(['out','in'].includes(x.type))
      if(k==='fixed'||k==='tx'){
+       check(x.archived==null||typeof x.archived==='boolean')
+       check(x.fixedId==null||typeof x.fixedId==='string')
        if(k==='fixed'){
          x.type??='out'
          check(Number.isInteger(x.day)&&x.day>=1&&x.day<=31)

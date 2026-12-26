@@ -85,12 +85,13 @@ async function sync(manual=false){
      conflict=false
      status(state.dirty?'Ожидает отправки':'Синхронизировано · v'+state.rev)
      if(!dialog.open&&(result.next||result.conflict||u.tab===4))render()
+     else if(dialog.open&&result.next)dialog.addEventListener('close',render,{once:true})
    })
    if(manual)toast(u.status)
-   if(!u.number||!u.shared.display_name){
+   if(!u.loadedProfile||manual){
      const [n,p]=await Promise.all([cloud.accountNumber(id,token),cloud.profile(id,token)])
-     u.number=n;u.shared=p
-     if(!dialog.open&&u.tab===4)render()
+     u.number=n;u.shared=p;u.loadedProfile=!!n
+     if(!dialog.open){$('#account').innerHTML=avatar(d.avatar||p.avatar);if(u.tab===4)render()}
    }
  }catch(e){status(navigator.onLine?'Нет синхронизации · '+e.message:'Нет сети · данные на устройстве');if(manual)toast(u.status)}
  finally{syncing=false}
@@ -102,6 +103,11 @@ async function auth(k,v){
 }
 async function act(a,key){
  if(a==='tab')return go(key)
+ if(a==='guestCopy'){
+   const base=d,guest=await restore('guest')
+   if(confirm('Заменить текущие записи копией гостевых данных? Создадим резервную копию.'))await save(guest.data,'Из гостевого режима',base)
+   return
+ }
  if(a==='all'||a==='details'){
    Object.assign(u,defaults,{monthOnly:a==='details',cat:key,kind:key?'out':''})
    return go(1)

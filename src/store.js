@@ -19,6 +19,7 @@ export async function restore(id){
  const raw=await read(old,'state',id==='guest'?'data':'core:'+id)
  old.close()
  const previous=id==='guest'?{data:raw}:raw
+ check(raw===undefined||previous?.data,'Не удалось прочитать старую базу. Исходные данные сохранены')
  const initial={data:validate(previous?.data??blank()),rev:previous?.rev??0,dirty:!!previous?.dirty,stamp:0}
  return commit(id,initial,initial,raw?'До миграции':'')
 }
@@ -31,6 +32,12 @@ export function commit(id,before,next,reason=''){
    let stale=false
    r.onsuccess=()=>{
      if((r.result?.stamp??0)!==before.stamp){stale=true;tx.abort();return}
+     if(reason==='Загрузка из облака'&&next.rev>0){
+       const original=s.get(id+':original')
+       original.onsuccess=()=>{
+         if(!original.result)s.put({reason:'Первое получение из облака',data:next.data,at:new Date().toISOString()},id+':original')
+       }
+     }
      if(reason)s.put({reason,at:new Date().toISOString(),data:before.data},id+':'+(reason==='До миграции'?'original':'undo'))
      s.put(result,id)
    }

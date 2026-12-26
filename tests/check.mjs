@@ -115,6 +115,29 @@ try{
      await page.waitForFunction(()=>document.querySelector('#toast').textContent!=='',null,{timeout:5000})
      await page.locator('nav button').first().tap()
      await page.waitForFunction(()=>document.querySelector('.sum')?.textContent.includes('123,45'))
+     const checkMigration=await page.evaluate(async legacy=>{
+       const request=r=>new Promise((resolve,reject)=>{
+         r.onsuccess=()=>resolve(r.result)
+         r.onerror=()=>reject(r.error)
+       })
+       const old=await request(indexedDB.open('ATLANT_FINANCE_DEV'))
+       const key='core:synthetic'
+       const record={data:legacy,rev:4,dirty:true}
+       await request(old.transaction('state','readwrite').objectStore('state').put(record,key))
+       const {restore,commit,backup}=await import('/src/store.js')
+       const saved=await restore('synthetic')
+       const original=await backup('synthetic','original')
+       const fresh=await commit('synthetic',saved,{...saved,data:{...saved.data,profile:'New'}},'Импорт')
+       let staleRejected=false
+       try{await commit('synthetic',saved,saved)}catch{staleRejected=true}
+       const intact=await request(old.transaction('state').objectStore('state').get(key))
+       old.close()
+       return saved.rev===4&&saved.dirty&&original.data.accounts[0].value===500&&
+         saved.data.version===2&&fresh.data.profile==='New'&&staleRejected&&
+         (await backup('synthetic','undo')).data.profile==='Old'&&intact.data.version===1
+     },{...model.blank(),version:1,profile:'Old',accounts:[{id:'one',name:'Legacy',value:500}]})
+     assert.ok(checkMigration)
+     console.log(engine.name(),'migration, backup and stale tab rejection OK')
      await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
      await page.evaluate(async()=>{
        for (const resource of ['/', '/src/app.js','/styles/finance.css']){
