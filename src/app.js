@@ -40,6 +40,7 @@ function index(){
 function render(){
  document.documentElement.classList.toggle('lite',u.lite)
  if(lastDay!==day()){
+   if(lastDay&&u.month===lastDay.slice(0,7))u.month=day().slice(0,7)
    lastDay=day()
    $('#date').textContent=dateFormat.format(new Date()).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
  }
@@ -85,7 +86,7 @@ function save(data,reason='',base=d){
    index();status(session?'Ожидает отправки':'На устройстве')
    if(reason)Object.assign(u,defaults)
    render();toast('Сохранено на устройстве')
-   setTimeout(()=>sync(),100)
+   queueSync()
  })
 }
 function download(data){
@@ -93,8 +94,17 @@ function download(data){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
  a.download='ATLANT-Finance-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+let syncTimer,resync=false
+function queueSync(){
+ if(!session||conflict)return
+ clearTimeout(syncTimer)
+ syncTimer=setTimeout(()=>sync(),300)
+}
+dialog.addEventListener('close',()=>{if(resync||state?.dirty)queueSync()})
 async function sync(manual=false){
- if(!session||syncing||!state||dialog.open||(!manual&&conflict))return
+ if(!session||!state||(!manual&&conflict))return
+ if(syncing||dialog.open){resync=true;return}
+ resync=false
  syncing=true
  const snapshot=state
  try{
@@ -104,7 +114,7 @@ async function sync(manual=false){
    await serial(async()=>{
      if(result.conflict){
        conflict=true;status('Конфликт версий · нажмите «Синхронизация»')
-       if(!manual)return
+       if(!manual||snapshot!==state||dialog.open)return
        const remote=result.remote
        if(confirm('Скачать местную копию и принять облачную? Отмена сохранит обе версии без изменений.')){
          download(d)
@@ -112,7 +122,7 @@ async function sync(manual=false){
          index()
        }else return
      }else if(result.next){
-       if(snapshot!==state&&!snapshot.dirty){status('Повторная сверка');return}
+       if(!snapshot.dirty&&(snapshot!==state||dialog.open)){resync=true;status('Повторная сверка');return}
        const next=snapshot===state?result.next:{...state,rev:result.next.rev}
        const changed=next.data!==d
        state=await commit(id,state,next,changed?'Загрузка из облака':'')
@@ -130,7 +140,7 @@ async function sync(manual=false){
      if(!dialog.open){$('#account').innerHTML=avatar(d.avatar||p.avatar);if(u.tab===4)render()}
    }
  }catch(e){status(navigator.onLine?'Нет синхронизации · '+e.message:'Нет сети · данные на устройстве');if(manual)toast(u.status)}
- finally{syncing=false}
+ finally{syncing=false;if(resync&&!dialog.open)queueSync()}
 }
 async function auth(k,v){
  if(k==='link')await cloud.connectId()
@@ -236,6 +246,7 @@ async function boot(){
  liquidDock(nav,go)
  status(session?'На устройстве · проверяем':'На устройстве')
  render();sync()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dialog.open&&lastDay!==day())render()})
  setInterval(()=>{if(!document.hidden)sync()},60000)
  if('serviceWorker' in navigator){
    const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})

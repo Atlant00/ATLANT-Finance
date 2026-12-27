@@ -23,8 +23,10 @@ export function edit(k,x,d,u,save,auth){
  const accounts=d.accounts.map(a=>[a.id,a.name+' · '+a.currency])
  const name=field('name','Название',x.name,k==='tx'?'maxlength="160"':'required maxlength="100"')
  const currency=select('currency','Валюта',currencies.map(v=>[v,v]),x.currency||u.currency)
- const linked=!!id&&[...d.tx,...d.fixed].some(y=>account?(y.acc===id||y.to===id):cat&&y.cat===id)
- const acc=select('acc',move?'Откуда':'Счёт',move?accounts:[['','Без счёта · RUB'],...accounts],x.acc??d.accounts.find(a=>a.currency===u.currency)?.id)
+ const usesItem=y=>account?(y.acc===id||y.to===id):y.cat===id
+ const linked=!!id&&(account||cat)&&(d.tx.some(usesItem)||d.fixed.some(usesItem))
+ const source=x.acc??d.accounts.find(a=>a.currency===u.currency)?.id??(move?d.accounts[0]?.id:'')
+ const acc=select('acc',move?'Откуда':'Счёт',move?accounts:[['','Без счёта · RUB'],...accounts],source)
  const chooseType=select('type','Тип',types.slice(0,2),type)
  const category=select('cat','Категория',[],x.cat)
  let h
@@ -36,6 +38,17 @@ export function edit(k,x,d,u,save,auth){
  else h=(move?'':chooseType)+amount('value','Сумма в валюте счёта',x.value)+acc+(move?select('to','Куда',accounts,x.to||accounts[1]?.[0]):category)+(regular?field('day','Число месяца',x.day||1,'type=number min=1 max=31 required'):field('date','Дата',x.date||day(),'type=date required'))+name
  form.innerHTML='<header><h2 id="modalTitle">'+(move?'Перевод':titles[k])+'</h2>'+btn('close','×','','round')+'</header><div class="body">'+h+'</div><p role="alert"></p><div class="actions">'+(id?btn('delete','Удалить')+(k==='tx'?btn('toggle',x.archived?'Вернуть':'В архив'):''):'')+'<button class="primary">'+(login?titles[k]:'Сохранить')+'</button></div>'
  const f=form.elements
+ if(move){
+   function refillDestination(){
+     const currency=d.accounts.find(a=>a.id===f.acc.value)?.currency
+     const items=d.accounts.filter(a=>a.id!==f.acc.value&&a.currency===currency).map(a=>[a.id,a.name+' · '+a.currency])
+     f.to.innerHTML=options(items.length?items:[['','Нет другого счёта в этой валюте']],f.to.value)
+     f.to.required=true
+     f.to.setCustomValidity(items.length?'':'Добавьте второй счёт в той же валюте')
+   }
+   f.acc.onchange=refillDestination
+   refillDestination()
+ }
  if(f.cat){
    function refill(){
      const items=d.cats.filter(y=>y.type===f.type.value).map(y=>[y.id,y.name])

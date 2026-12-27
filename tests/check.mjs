@@ -22,6 +22,10 @@ assert(l.balances.get('one')===9011&&l.balances.get('two')===-1510,'balances')
 assert(l.totals.get('RUB')===7501&&l.totals.get('USD')===100,'currency')
 const f=flow(data.tx,'2024-02')
 assert(f.net===1&&f.income===32&&f.expense===31,'transfer and archive')
+const filter={order:'new',query:'',monthOnly:true,limit:40,archive:false,month:'2024-02',currency:'USD',names:new Map()}
+assert(!views.listing(data,l,filter).includes('data-act="tx"'),'currency of drilldown')
+const formatted={...data,tx:[{...data.tx[2],value:123456789}]}
+assert(views.listing(formatted,ledger(formatted),{...filter,currency:'RUB',query:'1,234,567.89'}).includes('data-act="tx"'),'grouped amount search')
 assert(cents('0,1')+cents('0.20')===30&&cents('-0.01')===-1,'money')
 for(const n of [0,1,-1,99999999999,Number.MAX_SAFE_INTEGER])assert(cents(decimal(n))===n,'roundtrip')
 assert(due('2024-02',31)==='2024-02-29'&&due('2025-02',29)==='2025-02-28','last day')
@@ -170,15 +174,25 @@ try{
      await page.reload()
      await page.waitForSelector('.sum')
      assert.match(await page.innerText('.sum'),/123\.45/)
-     const ms=await page.evaluate(()=>{
-       const samples=[]
+     const ms=await page.evaluate(async()=>{
+       const js=[],layout=[]
+       const tabs=[...document.querySelectorAll('nav button')]
+       document.body.getBoundingClientRect()
        for(let i=0;i<100;i++){
-         const b=document.querySelectorAll('nav button')[i%5],t=performance.now()
-         b.click();samples.push(performance.now()-t)
+         await new Promise(resolve=>requestAnimationFrame(resolve))
+         const b=tabs[(i+1)%tabs.length],t=performance.now()
+         b.click()
+         js.push(performance.now()-t)
+         document.body.getBoundingClientRect()
+         layout.push(performance.now()-t)
        }
-       return samples.sort((a,b)=>a-b)[94]
+       const stats=values=>{
+         const ordered=values.slice().sort((a,b)=>a-b)
+         return {p95:ordered[Math.ceil(.95*ordered.length)-1],max:ordered.at(-1),over10:values.filter(x=>x>10).length,n:values.length}
+       }
+       return {js:stats(js),throughLayout:stats(layout)}
      })
-     console.log(engine.name(),'offline and persistence OK. Synthetic tab handler p95 ms',ms)
+     console.log('ATLANT_TIMING',engine.name(),JSON.stringify(ms))
      assert.deepEqual(errors,[])
    }finally{await browser.close()}
  }

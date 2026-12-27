@@ -1,4 +1,4 @@
-import {day,shift,flow,photo,due,decimal} from './model.js'
+import {day,shift,photo,due,decimal} from './model.js'
 const paths=["M3 10Q3 9 4 8L10 3Q12 1.5 14 3L20 8Q21 9 21 10V19Q21 21 19 21H15V15Q15 14 14 14H10Q9 14 9 15V21H5Q3 21 3 19Z","M3 7H21L17 3M21 17H3L7 21","M6 4.5H18Q22 4.5 22 8.5V15.5Q22 19.5 18 19.5H6Q2 19.5 2 15.5V8.5Q2 4.5 6 4.5ZM2 10H22M6 15H10","M3 19V13a2 2 0 0 1 4 0v6a2 2 0 0 1-4 0ZM10 19V5a2 2 0 0 1 4 0v14a2 2 0 0 1-4 0ZM17 19V9a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0Z"];
 
 paths.push('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0','M4 12h16M12 4v16')
@@ -31,7 +31,7 @@ const searchText=new WeakMap()
 function matches(x,u,q){
  let text=searchText.get(x)
  if(text===undefined){
-   text=[x.name,u.names.get(x.cat),u.names.get(x.acc),u.names.get(x.to),x.date,decimal(x.value),decimal(x.value).replace(/\B(?=(\d{3})+\.)/g,',')].join(' ').toLowerCase()
+   text=[x.name,u.names.get(x.cat),u.names.get(x.acc),u.names.get(x.to),x.date,decimal(x.value),money(x.value,'RUB').split(' ')[0]].join(' ').toLowerCase()
    searchText.set(x,text)
  }
  return text.includes(q)
@@ -46,7 +46,7 @@ export function listing(d,l,u,home=false,start=0){
    for(let i=0;i<history.length;i++){
      const x=history[u.order==='old'?history.length-1-i:i]
      if(!!x.archived!==u.archive||u.kind&&u.kind!==x.type||u.cat&&u.cat!==x.cat||
-        u.acc&&u.acc!==x.acc&&u.acc!==x.to||u.monthOnly&&!x.date.startsWith(u.month))continue
+        u.acc&&u.acc!==x.acc&&u.acc!==x.to||u.monthOnly&&(!x.date.startsWith(u.month)||l.cur.get(x.acc)!==u.currency))continue
      if(q&&!matches(x,u,q))continue
      list.push(x)
      if(!sorted&&list.length>count)break
@@ -64,14 +64,9 @@ export function listing(d,l,u,home=false,start=0){
    return date+row('tx',x.id,esc(x.name||cat),(move?icon(1)+' ':x.type==='in'?'+':'−')+money(x.value,l.cur.get(x.acc)),esc(u.names.get(x.acc))+(move?' '+glyph('›')+' '+esc(u.names.get(x.to)):' · '+esc(cat)))
  }).join('')||empty(home?'Добавьте первую операцию':'Нет подходящих записей'))+(list.length>count?btn(home?'all':'more','Показать ещё','','wide soft'):'')
 }
-function graph(rows,m,c,total){
- const days=+due(m,31).slice(-2),byDay=new Array(days).fill(0)
- let balance=total
- for(const x of rows){
-   const delta=x.type==='move'?0:x.value*(x.type==='in'?1:-1)
-   if(x.date>=m+'-01')balance-=delta
-   if(x.date.startsWith(m))byDay[+x.date.slice(-2)-1]+=delta
- }
+function graph({byDay,opening},m,c){
+ const days=byDay.length
+ let balance=opening
  const values=byDay.map(n=>balance+=n),min=Math.min(...values),max=Math.max(...values)
  const points=values.map((n,i)=>[4+292*i/(days-1),max===min?46:84-76*(n-min)/(max-min)])
  const line=points.map(p=>p.join(',')).join(' ')
@@ -82,34 +77,50 @@ const periods=new WeakMap()
 function summary(l,c,m){
  const today=day(),key=today+c+m,hit=periods.get(l)
  if(hit?.key===key)return hit
- const rows=[],paid=new Map(),budget=new Map(),sums=new Map()
+ const paid=new Map(),budget=new Map(),sums=new Map()
+ const byDay=Array(+due(m,31).slice(-2)).fill(0)
+ const previous=shift(m,-1),first=m+'-01'
+ const totals=()=>({income:0,expense:0,net:0})
+ const period=totals(),prev=totals(),now=totals()
+ let opening=l.totals.get(c)||0
  for(const x of l.history){
-   const currency=l.cur.get(x.acc)
-   if(currency===c)rows.push(x)
-   if(!x.date.startsWith(m))continue
-   if(currency==='RUB'&&x.type!=='move'){
+   if(x.type==='move')continue
+   const currency=l.cur.get(x.acc),selected=x.date.startsWith(m)
+   if(selected&&currency==='RUB'){
      const id=x.type+':'+x.cat
      budget.set(id,(budget.get(id)||0)+x.value)
    }
    if(currency!==c)continue
+   const field=x.type==='in'?'income':'expense'
+   const delta=x.type==='in'?x.value:-x.value
+   if(x.date>=first)opening-=delta
+   if(x.date===today)now[field]+=x.value
+   if(!selected){
+     if(x.date.startsWith(previous))prev[field]+=x.value
+     continue
+   }
+   period[field]+=x.value
+   byDay[+x.date.slice(-2)-1]+=delta
    if(x.fixedId&&!paid.has(x.fixedId))paid.set(x.fixedId,x)
    if(x.type==='out')sums.set(x.cat,(sums.get(x.cat)||0)+x.value)
  }
- const result={key,rows,paid,sums,budget,period:flow(rows,m),prev:flow(rows,shift(m,-1)),now:flow(rows,today)}
+ for(const v of [period,prev,now])v.net=v.income-v.expense
+ const result={key,byDay,opening,paid,sums,budget,period,prev,now}
  periods.set(l,result)
  return result
 }
 export function view(d,l,u){
  const {tab:t,month:m,currency:c}=u
  const cash=n=>money(n,c)
- const {rows,paid:payments,sums,budget,period,prev,now}=t===4?{}:summary(l,c,m)
+ const info=t===4?{}:summary(l,c,m)
+ const {paid:payments,sums,budget,period,prev,now}=info
  const total=l.totals.get(c)||0,goals=d.goals.filter(x=>x.currency===c)
  const saved=goals.reduce((n,x)=>n+x.saved,0)
  const currency='<select aria-label="Валюта" data-filter="currency">'+options(u.currencies.map(v=>[v,v]),c)+'</select>'
  const month='<div class="period">'+btn('prev','‹','','round')+btn('now',label(m),'','')+btn('next','›','','round')+currency+'</div>'
  const pair=(title,v)=>'<div class="pair"><small>'+title+'</small><b>+ '+cash(v.income)+'</b><b>− '+cash(v.expense)+'</b></div>'
  const goalList=()=>title('Цели',btn('goals','Добавить'))+pane(goals.map(x=>row('goals',x.id,esc(x.name),cash(x.saved),x.date||'Без срока','из '+cash(x.value))+progress(x.saved,x.value)).join('')||empty('Укажите цель и сумму накоплений'))
- const chart=()=>pane('<small>Баланс по дням · '+label(m)+'</small>'+graph(rows,m,c,total))
+ const chart=()=>pane('<small>Баланс по дням · '+label(m)+'</small>'+(info.chart??=graph(info,m,c)))
  const regular=()=>{
    let paid=0,plan=0,received=0
    const items=d.fixed.filter(x=>l.cur.get(x.acc)===c).map(x=>{
