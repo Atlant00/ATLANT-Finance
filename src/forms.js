@@ -19,14 +19,14 @@ async function picture(file){
 }
 export function edit(k,x,d,u,save,auth){
  const id=x.id,account=k==='accounts',cat=k==='cats',regular=k==='fixed',login=['login','signup'].includes(k)
- const type=x.type||'out',move=type==='move'
+ const type=x.type||'out',move=type==='move',goalMove=type==='goal'
  const accounts=d.accounts.map(a=>[a.id,a.name+' · '+a.currency])
  const name=field('name','Название',x.name,k==='tx'?'maxlength="160"':'required maxlength="100"')
  const currency=select('currency','Валюта',currencies.map(v=>[v,v]),x.currency||u.currency)
  const usesItem=y=>account?(y.acc===id||y.to===id):y.cat===id
  const linked=!!id&&(account||cat)&&(d.tx.some(usesItem)||d.fixed.some(usesItem))
- const source=x.acc??d.accounts.find(a=>a.currency===u.currency)?.id??(move?d.accounts[0]?.id:'')
- const acc=select('acc',move?'Откуда':'Счёт',move?accounts:[['','Без счёта · RUB'],...accounts],source)
+ const source=x.acc??d.accounts.find(a=>a.currency===(goalMove?d.goals.find(g=>g.id===x.goal)?.currency:u.currency))?.id??(move?d.accounts[0]?.id:'')
+ const acc=select('acc',move||goalMove?'Откуда':'Счёт',move||goalMove?accounts:[['','Без счёта · RUB'],...accounts],source)
  const chooseType=select('type','Тип',types.slice(0,2),type)
  const category=select('cat','Категория',[],x.cat)
  let h
@@ -35,9 +35,18 @@ export function edit(k,x,d,u,save,auth){
  else if(account)h=name+amount('value','Начальный баланс',x.value??0)+(linked?'':currency)
  else if(cat)h=name+(linked?'':chooseType)+amount('value','Месячный лимит или цель дохода, ₽',x.value??0)
  else if(k==='goals')h=name+currency+amount('value','Целевая сумма',x.value)+amount('saved','Уже накоплено',x.saved??0)+field('date','Срок',x.date,'type=date')
- else h=(move?'':chooseType)+amount('value','Сумма в валюте счёта',x.value)+acc+(move?select('to','Куда',accounts,x.to||accounts[1]?.[0]):category)+(regular?field('day','Число месяца',x.day||1,'type=number min=1 max=31 required'):field('date','Дата',x.date||day(),'type=date required'))+name
- form.innerHTML='<header><h2 id="modalTitle">'+(move?'Перевод':titles[k])+'</h2>'+btn('close','×','','round')+'</header><div class="body">'+h+'</div><p role="alert"></p><div class="actions">'+(id?btn('delete','Удалить')+(k==='tx'?btn('toggle',x.archived?'Вернуть':'В архив'):''):'')+'<button class="primary">'+(login?titles[k]:'Сохранить')+'</button></div>'
+ else h=(move||goalMove?'':chooseType)+amount('value','Сумма в валюте счёта',x.value)+acc+(goalMove?select('goal','Цель',d.goals.map(g=>[g.id,g.name+' · '+g.currency]),x.goal):move?select('to','Куда',accounts,x.to||accounts[1]?.[0]):category)+(regular?field('day','Число месяца',x.day||1,'type=number min=1 max=31 required'):field('date','Дата',x.date||day(),'type=date required'))+name
+ form.innerHTML='<header><h2 id="modalTitle">'+(goalMove?'Пополнить цель':move?'Перевод':titles[k])+'</h2>'+btn('close','×','','round')+'</header><div class="body">'+h+'</div><p role="alert"></p><div class="actions">'+(id?btn('delete','Удалить')+(k==='tx'?btn('toggle',x.archived?'Вернуть':'В архив'):''):'')+'<button class="primary">'+(login?titles[k]:'Сохранить')+'</button></div>'
  const f=form.elements
+ if(goalMove){
+   function refillGoalAccounts(){
+     const currency=d.goals.find(g=>g.id===f.goal.value)?.currency
+     const items=d.accounts.filter(a=>a.currency===currency).map(a=>[a.id,a.name+' · '+a.currency])
+     f.acc.innerHTML=options(items.length?items:[['','Нет счёта в валюте цели']],f.acc.value||source)
+     f.acc.setCustomValidity(items.length?'':'Создайте счёт в валюте цели')
+   }
+   f.goal.onchange=refillGoalAccounts;refillGoalAccounts()
+ }
  if(move){
    function refillDestination(){
      const currency=d.accounts.find(a=>a.id===f.acc.value)?.currency
