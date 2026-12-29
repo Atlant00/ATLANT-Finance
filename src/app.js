@@ -238,6 +238,9 @@ $('#upload').onchange=async e=>{
  }catch(e){toast('Импорт отменён · '+e.message)}
 }
 window.addEventListener('storage',e=>{if(e.key==='atlant-finance-auth-v1'&&(cloud.current()?.user.id||'guest')!==id)location.reload()})
+window.addEventListener('storage',e=>{
+ if(session?.linked&&(e.key===null||e.key==='atlant-id-auth-v2')&&cloud.current()?.user.id!==id)location.reload()
+})
 window.addEventListener('online',()=>sync())
 async function boot(){
  state=await restore(id)
@@ -246,7 +249,7 @@ async function boot(){
  liquidDock(nav,go)
  status(session?'На устройстве · проверяем':'На устройстве')
  render();sync()
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dialog.open&&lastDay!==day())render()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!dialog.open&&lastDay!==day())render();sync()}})
  setInterval(()=>{if(!document.hidden)sync()},60000)
  if('serviceWorker' in navigator){
    const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
