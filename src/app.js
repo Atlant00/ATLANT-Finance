@@ -32,7 +32,7 @@ function panelKey(){
 function index(){
  prepared.clear()
  d=state.data;l=ledger(d)
- u.names=new Map([['','Без счёта'],...[...d.cats,...d.accounts].map(x=>[x.id,x.name])])
+ u.names=new Map([['','Без счёта'],...[...d.cats,...d.accounts,...d.goals].map(x=>[x.id,x.name])])
  u.openings=new Map(d.accounts.map(x=>[x.id,x.value]))
  u.currencies=[...new Set([...l.totals.keys(),...d.goals.map(x=>x.currency)])]
  if(!u.currencies.includes(u.currency))u.currency='RUB'
@@ -191,6 +191,13 @@ async function act(a,key){
      a='tx'
    }
    if(a==='transfer'){check(d.accounts.length>=2,'Добавьте два счёта');x={type:'move'};a='tx'}
+   if(a==='fundGoal'){
+     const goal=d.goals.find(y=>y.id===key)
+     check(goal,'Цель не найдена')
+     check(d.accounts.some(y=>y.currency===goal.currency),'Добавьте счёт в валюте цели')
+     x={type:'goal',goal:key,name:'Пополнение · '+goal.name,date:day()}
+     a='tx'
+   }
    if(a==='tx'&&!x.id&&!x.date)x.date=day().startsWith(u.month)?day():u.month+'-01'
    if(['tx','fixed','accounts','goals','cats','profile','login','signup'].includes(a))edit(a,x,d,u,(data,why)=>save(data,why,base),auth)
    return
