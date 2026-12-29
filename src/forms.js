@@ -23,8 +23,8 @@ export function edit(k,x,d,u,save,auth){
  const accounts=d.accounts.map(a=>[a.id,a.name+' · '+a.currency])
  const name=field('name','Название',x.name,k==='tx'?'maxlength="160"':'required maxlength="100"')
  const currency=select('currency','Валюта',currencies.map(v=>[v,v]),x.currency||u.currency)
- const usesItem=y=>account?(y.acc===id||y.to===id):y.cat===id
- const linked=!!id&&(account||cat)&&(d.tx.some(usesItem)||d.fixed.some(usesItem))
+ const usesItem=y=>account?(y.acc===id||y.to===id):cat?y.cat===id:y.goal===id
+ const linked=!!id&&(account||cat||k==='goals')&&(d.tx.some(usesItem)||(account||cat)&&d.fixed.some(usesItem))
  const source=x.acc??d.accounts.find(a=>a.currency===(goalMove?d.goals.find(g=>g.id===x.goal)?.currency:u.currency))?.id??(move?d.accounts[0]?.id:'')
  const acc=select('acc',move||goalMove?'Откуда':'Счёт',move||goalMove?accounts:[['','Без счёта · RUB'],...accounts],source)
  const chooseType=select('type','Тип',types.slice(0,2),type)
