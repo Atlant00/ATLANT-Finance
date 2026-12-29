@@ -58,7 +58,7 @@ export function validate(data){
        }else check(validDate(x.date))
        check(x.value>0,'Сумма должна быть больше нуля')
        check(x.acc===''||index.accounts.has(x.acc))
-       if(x.type==='move'){
+       if(x.type==='goal'){check(k==='tx'&&x.acc&&index.accounts.has(x.acc)&&index.goals.has(x.goal),'Выберите счёт и цель');check(index.accounts.get(x.acc).currency===index.goals.get(x.goal).currency,'Валюты счёта и цели должны совпадать')}else if(x.type==='move'){
          check(k==='tx'&&x.acc&&x.to!==x.acc&&index.accounts.has(x.to),'Выберите два разных счёта')
          check(index.accounts.get(x.acc).currency===index.accounts.get(x.to).currency,'Валюты счетов должны совпадать')
        }else check(['out','in'].includes(x.type)&&index.cats.get(x.cat)?.type===x.type,'Выберите категорию нужного типа')
@@ -72,15 +72,17 @@ export function ledger(d){
  const balances=new Map([['',0],...d.accounts.map(x=>[x.id,x.value])])
  const cur=new Map([['','RUB'],...d.accounts.map(x=>[x.id,x.currency])])
  const totals=new Map()
+ const goalBalances=new Map(d.goals.map(x=>[x.id,x.saved]))
  for(const x of d.tx){
    balances.set(x.acc,balances.get(x.acc)+(x.type==='in'?x.value:-x.value))
    if(x.type==='move')balances.set(x.to,balances.get(x.to)+x.value)
+  if(x.type==='goal')goalBalances.set(x.goal,goalBalances.get(x.goal)+x.value)
  }
  for(const [id,n] of balances){
    const c=cur.get(id)
    totals.set(c,(totals.get(c)||0)+n)
  }
- return {balances,cur,totals,history:[...d.tx].sort((a,b)=>b.date.localeCompare(a.date))}
+ return {balances,goalBalances,cur,totals,history:[...d.tx].sort((a,b)=>b.date.localeCompare(a.date))}
 }
 export function flow(rows,period){
  let income=0,expense=0
