@@ -63,7 +63,11 @@ async function testExchange(){
    const saved=(await exchange(first,'test','test')).next
    assert.equal(saved.rev,1)
    assert.equal(saved.dirty,false)
-   assert.equal((await exchange(first,'test','test')).conflict,true)
+   const retry=await exchange(first,'test','test')
+   assert.equal(retry.next.dirty,false)
+   assert.equal(retry.next.rev,1)
+   const divergent={...first,data:{...first.data,profile:'Changed offline'}}
+   assert.equal((await exchange(divergent,'test','test')).conflict,true)
    assert.equal((await exchange({...first,dirty:false},'test','test')).next.rev,1)
    assert.equal(writes,1)
    race=true
