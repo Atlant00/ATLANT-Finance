@@ -31,7 +31,7 @@ const searchText=new WeakMap()
 function matches(x,u,q){
  let text=searchText.get(x)
  if(text===undefined){
-   text=[x.name,u.names.get(x.cat),u.names.get(x.acc),u.names.get(x.to),x.date,decimal(x.value),money(x.value,'RUB').split(' ')[0]].join(' ').toLowerCase()
+   text=[x.name,u.names.get(x.cat),u.names.get(x.acc),u.names.get(x.to),u.names.get(x.goal),x.date,decimal(x.value),money(x.value,'RUB').split(' ')[0]].join(' ').toLowerCase()
    searchText.set(x,text)
  }
  return text.includes(q)
@@ -60,8 +60,8 @@ export function listing(d,l,u,home=false,start=0){
  return (list.slice(start,count).map(x=>{
    const date=last===x.date?'':'<small class="stamp">'+x.date.split('-').reverse().join('.')+'</small>'
    last=x.date
-   const move=x.type==='move',cat=move?'Перевод':u.names.get(x.cat)
-   return date+row('tx',x.id,esc(x.name||cat),(move?icon(1)+' ':x.type==='in'?'+':'−')+money(x.value,l.cur.get(x.acc)),esc(u.names.get(x.acc))+(move?' '+glyph('›')+' '+esc(u.names.get(x.to)):' · '+esc(cat)))
+   const move=x.type==='move',goalMove=x.type==='goal',cat=goalMove?'Накопления':move?'Перевод':u.names.get(x.cat)
+   return date+row('tx',x.id,esc(x.name||cat),(move||goalMove?icon(1)+' ':x.type==='in'?'+':'−')+money(x.value,l.cur.get(x.acc)),esc(u.names.get(x.acc))+(move?' '+glyph('›')+' '+esc(u.names.get(x.to)):goalMove?' '+glyph('›')+' '+esc(u.names.get(x.goal)):' · '+esc(cat)))
  }).join('')||empty(home?'Добавьте первую операцию':'Нет подходящих записей'))+(list.length>count?btn(home?'all':'more','Показать ещё','','wide soft'):'')
 }
 function graph({byDay,opening},m,c){
@@ -84,7 +84,7 @@ function summary(l,c,m){
  const period=totals(),prev=totals(),now=totals()
  let opening=l.totals.get(c)||0
  for(const x of l.history){
-   if(x.type==='move')continue
+   if(x.type==='move'||x.type==='goal')continue
    const currency=l.cur.get(x.acc),selected=x.date.startsWith(m)
    if(selected&&currency==='RUB'){
      const id=x.type+':'+x.cat
@@ -115,11 +115,11 @@ export function view(d,l,u){
  const info=t===4?{}:summary(l,c,m)
  const {paid:payments,sums,budget,period,prev,now}=info
  const total=l.totals.get(c)||0,goals=d.goals.filter(x=>x.currency===c)
- const saved=goals.reduce((n,x)=>n+x.saved,0)
+ const saved=goals.reduce((n,x)=>n+(l.goalBalances.get(x.id)||0),0)
  const currency='<select aria-label="Валюта" data-filter="currency">'+options(u.currencies.map(v=>[v,v]),c)+'</select>'
  const month='<div class="period">'+btn('prev','‹','','round')+btn('now',label(m),'','')+btn('next','›','','round')+currency+'</div>'
  const pair=(title,v)=>'<div class="pair"><small>'+title+'</small><b>+ '+cash(v.income)+'</b><b>− '+cash(v.expense)+'</b></div>'
- const goalList=()=>title('Цели',btn('goals','Добавить'))+pane(goals.map(x=>row('goals',x.id,esc(x.name),cash(x.saved),x.date||'Без срока','из '+cash(x.value))+progress(x.saved,x.value)).join('')||empty('Укажите цель и сумму накоплений'))
+ const goalList=()=>title('Цели',btn('goals','Добавить'))+pane(goals.map(x=>{const amount=l.goalBalances.get(x.id)||0;return row('goals',x.id,esc(x.name),cash(amount),x.date||'Без срока','из '+cash(x.value))+progress(amount,x.value)+btn('fundGoal','Пополнить',x.id,'soft wide')}).join('')||empty('Укажите цель и сумму накоплений'))
  const chart=()=>pane('<small>Баланс по дням · '+label(m)+'</small>'+(info.chart??=graph(info,m,c)))
  const regular=()=>{
    let paid=0,plan=0,received=0
@@ -133,7 +133,7 @@ export function view(d,l,u){
  if(t===0)return month+pane('<small>Общий баланс · '+c+'</small><strong class="sum">'+cash(total)+'</strong>'+pair('Сегодня',now)+pair(label(m),period)+row('tab',2,'Накопления',cash(saved),'По целям · учтены отдельно'))+chart()+title('Последние операции',btn('tx',icon(5)+'Операция'))+pane(listing(d,l,u,true))+goalList()
  if(t===1){
    const filter=(key,name,a)=>'<select aria-label="'+name+'" data-filter="'+key+'">'+options(a,u[key])+'</select>'
-   return '<div class="filters">'+btn('tx',icon(5)+'Операция')+btn('transfer',icon(1)+'Перевод')+'</div><input id="query" type="search" placeholder="Поиск по операциям" value="'+esc(u.query)+'"><div class="filters">'+filter('kind','Тип',[['','Все типы'],...types])+filter('cat','Категория',[['','Все категории'],...d.cats.map(x=>[x.id,x.name])])+filter('acc','Счёт',[['','Все счета'],...d.accounts.map(x=>[x.id,x.name])])+filter('order','Порядок',[['new','Сначала новые'],['old','Сначала старые'],['sum','По сумме и валюте']])+btn('archive',u.archive?'Архив ✓':'Архив')+btn('monthOnly',u.monthOnly?label(m):'Все даты')+'</div>'+(u.monthOnly?month:'')+'<section class="pane" id="list">'+listing(d,l,u)+'</section>'+(!u.monthOnly?month:'')+regular()
+   return '<div class="filters">'+btn('tx',icon(5)+'Операция')+btn('transfer',icon(1)+'Перевод')+'</div><input id="query" type="search" placeholder="Поиск по операциям" value="'+esc(u.query)+'"><div class="filters">'+filter('kind','Тип',[['','Все типы'],...types,['goal','В цели']])+filter('cat','Категория',[['','Все категории'],...d.cats.map(x=>[x.id,x.name])])+filter('acc','Счёт',[['','Все счета'],...d.accounts.map(x=>[x.id,x.name])])+filter('order','Порядок',[['new','Сначала новые'],['old','Сначала старые'],['sum','По сумме и валюте']])+btn('archive',u.archive?'Архив ✓':'Архив')+btn('monthOnly',u.monthOnly?label(m):'Все даты')+'</div>'+(u.monthOnly?month:'')+'<section class="pane" id="list">'+listing(d,l,u)+'</section>'+(!u.monthOnly?month:'')+regular()
  }
  const budgets=()=>title('Бюджет · RUB')+pane(d.cats.filter(x=>x.value).map(x=>{
    const n=budget.get(x.type+':'+x.id)||0
